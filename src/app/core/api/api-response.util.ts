@@ -14,10 +14,6 @@ function looksLikeNestedEnvelope(value: unknown): value is NestedMessageData<unk
   return isRecord(value) && 'data' in value && ('message' in value || 'meta' in value);
 }
 
-/**
- * Backend ResponseTransformInterceptor double-wraps controllers that return
- * `{ message, data }` without `meta`. Normalize to a single usable result.
- */
 export function unwrapApiPayload<T>(payload: unknown): UnwrappedApiResult<T> {
   if (!isRecord(payload)) {
     return {

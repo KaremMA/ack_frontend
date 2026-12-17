@@ -1,15 +1,5 @@
-/**
- * basalt.js holds the shared behavior that every Basalt page loads after
- * Bootstrap. Each section below is one self-contained component: it looks
- * for its own data-basalt-* hooks once the document is parsed and, where page
- * scripts need a hand, publishes a small window API for them. Components only
- * a few pages use live in assets/basalt/js/add-ons/ and load after this file on
- * those pages.
- */
 
-/* The page shell: calendar-safe dates, the footer year, progress meters and
-   the header search. The namespace is created here because sections further
-   down hang their helpers on it. */
+
 (() => {
 	'use strict';
 
@@ -17,15 +7,6 @@
 	const namespace = window.Basalt || {};
 	window.Basalt = namespace;
 
-	/**
-	 * Turns a stored date into a Date on the viewer's own calendar. A bare
-	 * YYYY-MM-DD names a day rather than a moment; handed to Date as it is,
-	 * it becomes UTC midnight and prints as the previous day for anyone west
-	 * of Greenwich. Dates pass through untouched and every other value goes
-	 * to the Date constructor, so any screen can call this on any date field.
-	 * @param {Date|string|number|null|undefined} value
-	 * @returns {Date}
-	 */
 	namespace.toLocalDay = function (value) {
 		if (value instanceof Date) return value;
 		const parts = ISO_DAY.exec(String(value ?? ''));
@@ -34,15 +15,6 @@
 		return new Date(year, month - 1, day);
 	};
 
-	/**
-	 * The address of a photo. Data names a photo by its path, for example
-	 * ../../assets/basalt/images/multipurpose/<name>.jpg, and the path is
-	 * used as it is. Anything else shows the shared placeholder, so a page
-	 * never reaches outside the download for a picture. Every screen that
-	 * shows a photo goes through here.
-	 * @param {string} ref
-	 * @returns {string}
-	 */
 	namespace.photo = function (ref) {
 		if (!ref) return '';
 		return ref.includes('/') ? ref : 'assets/basalt/images/placeholder.svg';
@@ -68,8 +40,6 @@
 		}
 	}
 
-	/* Meters start empty in the markup and grow to their value on the first
-     frame, which is what makes them animate in. */
 	function fillMeters() {
 		for (const fill of document.querySelectorAll('[data-basalt-meter]')) {
 			const percent = Math.max(0, Math.min(100, Number(fill.dataset.basaltMeter) || 0));
@@ -78,26 +48,17 @@
 		}
 	}
 
-	/* The demo has no search backend, so submitting must never reload. */
 	function keepOnPage(event) {
 		event.preventDefault();
 	}
 
-	/* Cmd+K on a Mac, Ctrl+K elsewhere, puts the caret in the header search. On
-     phones the field is folded away and cannot take the focus, so the shortcut
-     presses the search icon instead, which unfolds it and focuses it. */
 	function jumpToSearch(event, field) {
-		/* A key pressed while an input method is still composing a character
-       belongs to that character, never to the shortcut. */
+
 		if (event.isComposing || event.keyCode === 229) return;
 		const key = event.key.toLowerCase();
-		/* Layouts without Latin letters (Ukrainian, Arabic) type another letter on
-       the K key, so there the key's place decides; Latin layouts go by the
-       letter, so Dvorak's K stays K. */
+
 		const isK = key === 'k' || (!/^[a-z]$/.test(key) && event.code === 'KeyK');
-		/* Only the platform's own modifier, held alone: on a Mac, Ctrl+K in a text
-       field deletes to the end of the line, and combinations such as
-       Ctrl+Shift+K (Firefox's Web Console) belong to the browser. */
+
 		const apple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 		const own = apple ? event.metaKey : event.ctrlKey;
 		const other = apple ? event.ctrlKey : event.metaKey;
@@ -114,13 +75,6 @@
 		opener?.click();
 	}
 
-	/**
-	 * On phones the header shows a search icon instead of the field. Tapping it
-	 * stretches the field across the header; Escape or leaving the field folds
-	 * it away again, and Escape also hands focus back to the icon.
-	 * @param {HTMLElement} opener  the [data-basalt-chrome="search"] button
-	 * @param {HTMLInputElement|null} field  the header search input
-	 */
 	function foldOutSearch(opener, field) {
 		const topbar = opener.closest('.basalt-topbar');
 		if (!topbar || !field) return;
@@ -141,9 +95,7 @@
 		});
 		field.addEventListener('keydown', (event) => {
 			if (event.key !== 'Escape') return;
-			/* While an input method is composing, Escape cancels the character
-         instead; it must not reach the page's own Escape handlers either,
-         whether the search is unfolded or always shown (on desktop). */
+
 			if (event.isComposing || event.keyCode === 229) {
 				event.stopPropagation();
 				return;
@@ -160,10 +112,6 @@
 	document.addEventListener('DOMContentLoaded', start);
 })();
 
-/* Folding regions slide instead of snapping. A page script hands over the
-   region and the code that opens, closes or refills it; the region's height
-   is measured on both sides of that change and eased between the two, and
-   whatever newly shows fades in. Reduced motion skips the movement. */
 (() => {
 	'use strict';
 
@@ -173,16 +121,6 @@
 	const running = new WeakMap();
 	const TABLE_PART = /^(TABLE|THEAD|TBODY|TFOOT|TR)$/;
 
-	/**
-	 * Runs change() and slides region from its old height to its new one.
-	 * The state is applied at once, so aria-expanded, carets and any reads
-	 * of `hidden` are right straight away. While a region or a direct child
-	 * folds away it is held on screen until the slide ends, then let go.
-	 * Table parts cannot clip their height, so a row fades in instead.
-	 * @param {HTMLElement|null} region  the box that grows or shrinks
-	 * @param {() => void} change  shows, hides or refills it
-	 * @param {{duration?: number}} [options]
-	 */
 	window.Basalt.slide = (region, change, options = {}) => {
 		if (!region || still.matches) {
 			change();
@@ -228,8 +166,7 @@
 			{ duration: options.duration ?? DURATION, easing: EASE, fill: 'forwards' },
 		);
 		running.set(region, motion);
-		/* The last frame is kept until the holds are let go, so a folded
-		   region never flashes back to full height between the two. */
+
 		const letGo = () => {
 			for (const release of held.splice(0)) release();
 			if (running.get(region) === motion) running.delete(region);
@@ -241,10 +178,6 @@
 		if (!leaving) fadeIn(appearing ? [...region.children] : fresh(region, before), 90);
 	};
 
-	/* Every <details> in the template slides too. The summary click is
-	   taken over, the height eased, and `open` set at the start of an
-	   opening and at the end of a closing, so the content stays drawn while
-	   it folds. The toggle event fires as usual for scripts listening to it. */
 	document.addEventListener('click', (event) => {
 		const summary = event.target.closest('summary');
 		const fold = summary?.parentElement;
@@ -290,9 +223,6 @@
 			);
 	}
 
-	/* When the region sits in a table row that opens or folds with it, the
-	   padding of every cell in that row eases too, so the row does not snap
-	   at either end. */
 	function squeezeRow(cell, leaving, duration) {
 		const shut = { paddingTop: '0px', paddingBottom: '0px' };
 		for (const part of cell.parentElement.children) {
@@ -313,23 +243,18 @@
 		return element.getClientRects().length > 0;
 	}
 
-	/* The region and the boxes around it, any of which the change may hide. */
 	function lineage(region) {
 		const line = [];
 		for (let node = region; node && node !== document.body; node = node.parentElement) line.push(node);
 		return line;
 	}
 
-	/** Notes how each showing element is displayed, to hold it that way. */
 	function displays(elements) {
 		const map = new Map();
 		for (const element of elements) if (shown(element)) map.set(element, getComputedStyle(element).display);
 		return map;
 	}
 
-	/* Keeps a folding element drawn for the length of the slide. Its new
-	   state is already set, so letting go only puts its own inline display
-	   back. The hold outranks [hidden] and .d-none, which use !important. */
 	function hold(element, display) {
 		const value = element.style.getPropertyValue('display');
 		const priority = element.style.getPropertyPriority('display');
@@ -340,8 +265,6 @@
 		};
 	}
 
-	/* The children that are showing now but were not before. When the whole
-	   list was redrawn, the rows past the old count are the new ones. */
 	function fresh(region, before) {
 		const children = [...region.children].filter(shown);
 		const added = children.filter((child) => !before.has(child));
@@ -361,9 +284,6 @@
 	}
 })();
 
-/* Header trays count their unread rows straight from the markup, so the
-   badge, the dot and the "n new" caption always agree with what the tray
-   lists, including after one row is opened or the whole tray is cleared. */
 (() => {
 	'use strict';
 
@@ -425,30 +345,6 @@
 	document.addEventListener('DOMContentLoaded', mount);
 })();
 
-/**
- * Live filtering for tables and lists, and the shared "nothing found" panel.
- *
- * Aim a search field at the element it narrows down:
- *
- *   <input type="search" data-basalt-filter="#orders-table"
- *          data-basalt-filter-noun="orders">
- *
- * A <table> has the rows of its first body filtered. Any other element has
- * its [data-basalt-filter-item] descendants filtered, or its direct children
- * when nothing is marked. An item stays when it holds every word typed, with
- * case and accents ignored, so "ann lisbon" keeps "Ann Sparks · Akron". The
- * target then hears a bubbling 'basalt:filter' carrying { query, shown }.
- *
- * Scripts that draw their own rows reuse the same panel, so an empty result
- * looks alike on every page:
- *
- *   tbody.innerHTML = `<tr class="basalt-empty-row"><td colspan="6">${
- *     Basalt.emptyState({ query: q, noun: 'orders' })}</td></tr>`;
- *
- * The panel's "Clear search" button empties whichever search field was typed
- * in most recently and fires input on it, so the code that drew the list
- * draws it again.
- */
 (() => {
 	'use strict';
 
@@ -469,32 +365,12 @@
 		});
 	}
 
-	/**
-	 * Tells whether a piece of text contains every word of a query, ignoring
-	 * case and accents. An empty query matches everything.
-	 * @param {*} text   the text searched in; null counts as empty
-	 * @param {*} query  the words typed, separated by whitespace
-	 * @returns {boolean}
-	 * @example Basalt.matchesQuery('Ann Sparks · Akron', 'lisbon ann') // true
-	 */
 	function fitsQuery(text, query) {
 		const haystack = plain(text);
 		const words = plain(query).split(/\s+/).filter(Boolean);
 		return words.every((word) => haystack.includes(word));
 	}
 
-	/**
-	 * Builds the markup of the empty-result panel.
-	 * @param {object} [options]
-	 * @param {string} [options.query]  what was searched; switches the wording
-	 *   to "no match" and adds the Clear search button
-	 * @param {string} [options.noun]   plural of what the list holds ("orders")
-	 * @param {string} [options.title]  replaces the heading (markup allowed)
-	 * @param {string} [options.text]   replaces the hint line (markup allowed)
-	 * @param {string} [options.icon]   Bootstrap icon name, "search" by default
-	 * @param {boolean} [options.clear] false hides the Clear search button
-	 * @returns {string} HTML for a .basalt-empty block
-	 */
 	function blankNote(options) {
 		const settings = options || {};
 		const typed = String(settings.query || '').trim();
@@ -525,10 +401,6 @@
 		recentField.focus();
 	}
 
-	/**
-	 * Wires one [data-basalt-filter] field to the element its selector names.
-	 * @param {HTMLInputElement} field
-	 */
 	function attachFilter(field) {
 		const target = document.querySelector(field.dataset.basaltFilter);
 		if (!target) return;
@@ -551,8 +423,6 @@
 			return `<tr class="basalt-empty-row"><td colspan="${span}">${panel}</td></tr>`;
 		}
 
-		/* Bootstrap's d-none takes a ruled-out row away even from a d-flex
-		   one; the mark keeps rows that were hidden before the search hidden. */
 		function hideFiltered(item, hide) {
 			if (hide && !item.classList.contains('d-none')) {
 				item.classList.add('d-none');
@@ -602,22 +472,9 @@
 	start();
 })();
 
-/**
- * Press-and-hold confirmation for destructive buttons:
- *
- *   <button type="button" class="btn btn-danger basalt-hold" data-basalt-hold data-hold-ms="1500">
- *
- * Holding the pointer, or Enter or Space, for data-hold-ms milliseconds fires
- * a bubbling 'basalt:confirm' on the button; letting go early cancels quietly.
- * While held the button carries .is-holding and a --basalt-hold progress
- * from 0 to 1, which the .basalt-hold-idle, __busy and __done labels follow.
- * It then keeps .is-done until the dialog around it opens again.
- * modals.html and buttons.html show the markup.
- */
 (() => {
 	'use strict';
 
-	/* The focus leaving lets go too: a hold started with Enter or Space would never get its keyup. */
 	const LET_GO = ['pointerup', 'pointerleave', 'pointercancel', 'blur'];
 
 	function mount() {
@@ -680,7 +537,6 @@
 		});
 		button.addEventListener('click', (event) => event.preventDefault());
 
-		/* A dialog that is opened again starts with a fresh, unconfirmed button. */
 		button.closest('.modal')?.addEventListener('show.bs.modal', () => {
 			button.classList.remove('is-done');
 			show(0);
@@ -690,26 +546,11 @@
 	document.addEventListener('DOMContentLoaded', mount);
 })();
 
-/**
- * A soft spotlight in page headers that trails the pointer:
- *
- *   <header class="basalt-hero basalt-hero-spot" data-basalt-hero-spot>
- *
- * Pointer moves fold into at most one update per frame, which writes
- * --basalt-hero-x and --basalt-hero-y on the header. Touch input, screens
- * without hover and reduced motion leave the light resting in the top right
- * corner. headers.html shows the markup.
- */
 (() => {
 	'use strict';
 
 	const STILL_QUERIES = ['(hover: none)', '(prefers-reduced-motion: reduce)'];
 
-	/**
-	 * Starts the spotlight on a header inserted after load. Calling it twice on
-	 * the same header does nothing.
-	 * @param {HTMLElement} header  a .basalt-hero-spot element
-	 */
 	window.Basalt.hero = (header) => {
 		if (!header || header.hasAttribute('data-basalt-hero-bound')) return;
 		header.setAttribute('data-basalt-hero-bound', '');
@@ -746,35 +587,6 @@
 	document.addEventListener('DOMContentLoaded', mount);
 })();
 
-/**
- * Styled select and suggestion box; field-types.html shows the markup and
- * every option.
- *
- * Select. Each <select class="form-select"> is upgraded on load, and so is
- * any added afterwards, which covers selects that page scripts build.
- *   data-basalt-select="search"  puts a search field at the top of the list
- *   data-basalt-select           opts in a select that lacks .form-select
- *   data-basalt-native           keeps the browser's own select
- *   data-placeholder="Pick…"     text a multiple shows while nothing is picked
- * A select with size="2" or more is a list box and stays native. Options may
- * carry data-icon="tools" (a Bootstrap icon name), data-dot="success" (a
- * --basalt-* color name or any CSS color) and data-hint="Secondary text".
- *
- * The real <select> stays in the form, hidden, and owns the value, so .value,
- * 'change' events, required and form reset behave as usual. Assigning .value
- * or .selectedIndex from code updates the button too; after editing the
- * options any other way, call window.Basalt.select.refresh(el).
- * window.Basalt.select(el) upgrades a single select by hand.
- *
- * Suggestion box. A text input whose list of suggestions narrows as you type.
- * Free text stays allowed unless data-strict is present.
- *   <input class="form-control" list="trades" data-basalt-combobox
- *          data-noun="trade">
- *   <datalist id="trades"><option value="Plumbing"></option></datalist>
- * The list may also be a <ul hidden> of <li> items (data-value, data-hint),
- * named by data-basalt-combobox="#id". For inputs added later, call
- * window.Basalt.combobox(el).
- */
 (() => {
 	'use strict';
 	const SELECTS = 'select.form-select, select[data-basalt-select]';
@@ -786,7 +598,6 @@
 	let current = null;
 	let politeRegion = null;
 
-	/* Lower-cases text and strips its accents, so "Café" and "cafe" compare equal. */
 	function fold(text) {
 		return String(text ?? '')
 			.normalize('NFD')
@@ -799,15 +610,6 @@
 		return String(text ?? '').replace(/[&<>"']/g, (ch) => entities[ch]);
 	}
 
-	/**
-	 * Escapes text for HTML and wraps its first match of the query in <mark>,
-	 * comparing without case or accents. Each folded character remembers the
-	 * original character it came from, so the highlight lands on the text as
-	 * written even when folding changed its length.
-	 * @param {string} text
-	 * @param {string} query
-	 * @returns {string}
-	 */
 	function mark(text, query) {
 		const needle = fold(query).trim();
 		if (!needle) return htmlSafe(text);
@@ -827,15 +629,6 @@
 		return `${slice(0, from)}<mark>${slice(from, to)}</mark>${slice(to)}`;
 	}
 
-	/**
-	 * Finds the label that names a control and makes sure it has an id, so the
-	 * custom button can point aria-labelledby at it. A label tied by for=, one
-	 * wrapping the control, or failing both an untied label written just
-	 * before it (the way a sighted reader would pair them) all count.
-	 * @param {HTMLElement} el    the original control
-	 * @param {string} base       id stem used when the control has no id
-	 * @returns {string} the label's id, or '' when there is no label
-	 */
 	function labelId(el, base) {
 		const tied = el.id ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`) : null;
 		let label = tied || el.closest('label');
@@ -849,8 +642,6 @@
 		return label.id;
 	}
 
-	/* Counts are read out through one shared polite region, created on first
-     use, rather than through extra nodes beside every field. */
 	function say(text) {
 		if (!politeRegion) {
 			const region = document.createElement('div');
@@ -862,7 +653,6 @@
 		politeRegion.textContent = text;
 	}
 
-	/* The floating list, shared by both */
 	function Popup(owner, opts) {
 		const el = document.createElement('div');
 		el.className = 'basalt-select-popup';
@@ -885,8 +675,6 @@
 		empty.hidden = true;
 		el.appendChild(empty);
 
-		/* Clicks and focus inside the list stay here, so a page that closes its
-       own panel on an outside click, or a dialog's focus trap, never sees them. */
 		for (const t of ['pointerdown', 'mousedown', 'click', 'focusin', 'focusout', 'touchstart']) {
 			el.addEventListener(t, (e) => {
 				if (t === 'mousedown' && !e.target.closest('input')) e.preventDefault();
@@ -907,7 +695,7 @@
 				el.hidden = false;
 				owner.setAttribute('aria-controls', list.id);
 				el.classList.remove('is-open');
-				/* A transformed ancestor moves position: fixed; measure it once. */
+
 				el.style.left = '0px';
 				el.style.top = '0px';
 				const r = el.getBoundingClientRect();
@@ -946,7 +734,7 @@
 				el.remove();
 				owner.removeAttribute('aria-controls');
 			},
-			/* Keeps the active row in view without scrolling the page. */
+
 			reveal(row) {
 				if (!row) return;
 				const lr = list.getBoundingClientRect();
@@ -958,8 +746,6 @@
 		return api;
 	}
 
-	/* Runs fn at most once a frame, with the last event seen. Scrolls inside
-     the list itself pass the event on, so fn can skip them. */
 	function later(fn) {
 		let frame = 0;
 		let last = null;
@@ -973,7 +759,6 @@
 		};
 	}
 
-	/* Follows the field while its list is open. */
 	function track(on, handler) {
 		const opts = { capture: true, passive: true };
 		if (on) {
@@ -993,10 +778,6 @@
 		true,
 	);
 
-	/* A leading icon or color dot, from data-icon or data-dot on the option.
-     Shown only when every visible option in the list has one, so labels
-     always start on the same line instead of some looking indented.
-     data-icon takes "person" or "bi-person". */
 	function decorated(sel) {
 		return Array.from(sel.options).every(
 			(x) => x.hidden || x.hasAttribute('data-icon') || x.hasAttribute('data-dot'),
@@ -1011,8 +792,7 @@
 		if (dot) return `<span class="basalt-select-dot" aria-hidden="true" data-dot="${htmlSafe(dot)}"></span>`;
 		return '';
 	}
-	/* "success" or "series-3" reads the palette's own color; anything else
-     is used as written. */
+
 	function paintDots(root) {
 		for (const d of root.querySelectorAll('.basalt-select-dot[data-dot]')) {
 			const v = d.getAttribute('data-dot');
@@ -1020,7 +800,6 @@
 		}
 	}
 
-	/* Select */
 	function enhance(sel) {
 		if (!sel || sel.tagName !== 'SELECT' || selects.has(sel)) return;
 		if (parseInt(sel.getAttribute('size'), 10) > 1 || sel.hasAttribute('data-basalt-native') || !sel.parentNode)
@@ -1032,7 +811,6 @@
 		const searchable = mode.includes('search');
 		const bare = !sel.classList.contains('form-select');
 
-		/* A copy left behind by cloning markup has no behavior; drop it. */
 		for (const sib of [sel.previousElementSibling, sel.nextElementSibling]) {
 			if (sib && sib.classList.contains('basalt-select-trigger') && !sib.basaltLive) sib.remove();
 		}
@@ -1044,8 +822,6 @@
 		btn.setAttribute('aria-haspopup', 'listbox');
 		btn.setAttribute('aria-expanded', 'false');
 
-		/* Keep the button where the select sat, so input-group corners and
-       floating labels still line up. After the select only when it was last. */
 		let after = true;
 		for (let s = sel.nextElementSibling; s; s = s.nextElementSibling) {
 			if (!s.matches('.invalid-feedback, .valid-feedback, .invalid-tooltip, .valid-tooltip')) {
@@ -1126,8 +902,7 @@
 					: `<span class="basalt-select-placeholder">${htmlSafe(sel.getAttribute('data-placeholder') || 'Choose…')}</span>`;
 			} else {
 				const o = sel.options[indexProp.get.call(sel)];
-				/* Unseen copies of the other options keep the button as wide as the
-           widest one, the way the browser sizes its own select. */
+
 				const ghosts =
 					bare || sel.options.length > 40
 						? ''
@@ -1138,7 +913,7 @@
 										`<span class="basalt-select-ghost" aria-hidden="true">${deco(x)}<span class="basalt-select-text">${htmlSafe(text(x))}</span></span>`,
 								)
 								.join('');
-				/* An empty, hidden first option reads as a placeholder. */
+
 				const ph = !o || (o.value === '' && (o.hidden || o.disabled));
 				btn.innerHTML = `<span class="basalt-select-value"><span class="basalt-select-current${ph ? ' basalt-select-placeholder' : ''}">${o ? deco(o) : ''}<span class="basalt-select-text">${htmlSafe(o ? text(o) : sel.getAttribute('data-placeholder') || '')}</span></span>${ghosts}</span>`;
 			}
@@ -1156,7 +931,6 @@
 			queueMicrotask(paint);
 		}
 
-		/* Rows are rebuilt from the select each time the list opens. */
 		function build() {
 			const q = search ? search.value : '';
 			const html = [];
@@ -1303,7 +1077,6 @@
 			if (changed) fire();
 		}
 
-		/* Type-ahead: letters typed within half a second build one prefix. */
 		function typeahead(ch) {
 			const now = Date.now();
 			typed = now - typedAt > 600 ? ch : typed + ch;
@@ -1325,16 +1098,14 @@
 		function keys(e) {
 			const k = e.key;
 			if (k === 'Tab' && current === api) {
-				/* Moving focus back first lets Tab carry on from the button. */
+
 				close(false);
 				if (e.target === search) btn.focus({ preventScroll: true });
 			}
 			const openNow = current === api;
 			if (!openNow) {
 				if (k === 'Enter' || k === 'Escape' || k === 'Tab') {
-					/* Page scripts that listen for these on the select, or on
-             something around it, hear them from the select as before and
-             get to act first. */
+
 					const copy = new KeyboardEvent('keydown', {
 						key: k,
 						code: e.code,
@@ -1483,8 +1254,6 @@
 				markActive(+row.getAttribute('data-row'), false);
 		});
 
-		/* Page scripts that listen for focus and blur on the select still hear
-       them, once for the whole control rather than for each part of it. */
 		let inside = false;
 		function focusIn() {
 			if (inside) return;
@@ -1525,7 +1294,6 @@
 		sel.addEventListener('input', queue);
 		if (sel.form) sel.form.addEventListener('reset', () => setTimeout(paint, 0));
 
-		/* Setting .value or .selectedIndex from code updates the button too. */
 		Object.defineProperty(sel, 'value', {
 			configurable: true,
 			get() {
@@ -1589,7 +1357,6 @@
 		selects.set(sel, api);
 		paint();
 
-		/* A select that already had focus hands it to the button quietly. */
 		if (hadFocus) {
 			moving = true;
 			btn.focus({ preventScroll: true });
@@ -1599,9 +1366,6 @@
 		return api;
 	}
 
-	/* Suggestion box: a free-text field that offers entries from a
-     <datalist> or a hidden <ul> while the visitor types. With data-strict
-     the field only keeps a value that is one of those entries. */
 	const suggestionFields = new WeakSet();
 	const SUGGESTION_FIELD_ATTRS = {
 		role: 'combobox',
@@ -1610,11 +1374,6 @@
 		autocomplete: 'off',
 	};
 
-	/**
-	 * Gives one text input its floating list of suggestions. Calling it again
-	 * on the same input, or on one with no list to read from, does nothing.
-	 * @param {HTMLInputElement} field  an input carrying data-basalt-combobox
-	 */
 	function attachSuggestions(field) {
 		if (!field || suggestionFields.has(field)) return;
 		const pointer = field.getAttribute('data-basalt-combobox');
@@ -1625,8 +1384,6 @@
 		if (!feed) return;
 		suggestionFields.add(field);
 
-		/* The browser would draw its own datalist dropdown over ours, so the
-       list reference moves to an attribute only this code reads. */
 		if (field.hasAttribute('list')) {
 			field.removeAttribute('list');
 			field.setAttribute('data-basalt-list', listName);
@@ -1668,8 +1425,6 @@
 			if (index >= 0 && index !== state.cursor) highlight(index, false);
 		});
 
-		/* Each key the field answers while its list is open. ArrowDown also
-       opens a closed list; Tab is handled before this table is read. */
 		const keyActions = {
 			ArrowDown(opened) {
 				if (opened) highlight(Math.min(state.matches.length - 1, state.cursor + 1));
@@ -1710,7 +1465,6 @@
 			keyActions[event.key](opened, event);
 		}
 
-		/** The entries as { value, label, hint }, read fresh from the source each time. */
 		function readEntries() {
 			if (feed.tagName !== 'DATALIST') {
 				return Array.from(feed.querySelectorAll('li'), (item) => {
@@ -1760,11 +1514,6 @@
 			return `<i class="bi bi-info-circle" aria-hidden="true"></i> <span>No ${htmlSafe(noun)} matches “${htmlSafe(typed)}”. ${advice}</span>`;
 		}
 
-		/**
-		 * Marks one row as the keyboard's place in the list, or clears it for -1.
-		 * @param {number} index
-		 * @param {boolean} [scroll=true]  false when the pointer chose the row
-		 */
 		function highlight(index, scroll = true) {
 			panel.list.querySelector('.is-active')?.classList.remove('is-active');
 			state.cursor = index;
@@ -1808,8 +1557,6 @@
 			state.cursor = -1;
 		}
 
-		/* Scrolling the page carries the list along; once the field leaves the
-       screen or the document, the list closes instead. */
 		function onViewportChange(event) {
 			if (current !== handle) return;
 			if (event?.target?.nodeType === 1 && panel.el.contains(event.target)) return;
@@ -1831,8 +1578,6 @@
 			hide();
 		}
 
-		/* On leaving the field: a loose box keeps whatever was typed, a strict
-       one snaps to the matching entry or falls back to its last good value. */
 		function settle() {
 			if (!strict) {
 				state.accepted = field.value;
@@ -1855,20 +1600,10 @@
 		}
 	}
 
-	/**
-	 * Enhances a single <select> by hand, for one added after the page loaded.
-	 * @param {HTMLSelectElement} select
-	 * @returns {object|undefined} the control, when the select qualified
-	 */
 	function enhanceOne(select) {
 		return enhance(select);
 	}
 
-	/**
-	 * Redraws a select's button after its options changed in a way the control
-	 * cannot see; a select that was never enhanced is enhanced now.
-	 * @param {HTMLSelectElement} select
-	 */
 	function refreshSelect(select) {
 		const control = selects.get(select);
 		if (control) control.refresh();
@@ -1879,7 +1614,6 @@
 	window.Basalt.select = enhanceOne;
 	window.Basalt.combobox = attachSuggestions;
 
-	/* Selects come before suggestion boxes, matching the order ids are handed out. */
 	const UPGRADES = [
 		[SELECTS, enhance],
 		[COMBOS, attachSuggestions],
@@ -1893,8 +1627,6 @@
 		}
 	}
 
-	/* Tables, dialogs and panels that page scripts fill in later bring new
-     fields with them; controls whose select left the page are torn down. */
 	function onMutations(records) {
 		let anythingRemoved = false;
 		for (const record of records) {
@@ -1914,7 +1646,7 @@
 			upgradeWithin(node);
 			return;
 		}
-		/* An enhanced select that was moved by itself pulls its button along. */
+
 		const { btn } = control;
 		if (btn.previousElementSibling !== node && btn.nextElementSibling !== node) node.after(btn);
 	}
@@ -1925,25 +1657,11 @@
 	});
 })();
 
-/**
- * Two services the components further down share, also open to page scripts.
- *   window.Basalt.announce(text)  says text through a single polite live
- *                                region, so a screen reader hears the change
- *                                while focus stays where it is.
- *   window.Basalt.copyText(text)  puts text on the clipboard. Where the
- *                                Clipboard API is off limits (any page not on
- *                                HTTPS) it copies through a hidden field
- *                                instead. Resolves once it has tried.
- */
 (() => {
 	'use strict';
 
 	let politeRegion = null;
 
-	/**
-	 * Reads a sentence out to screen readers without moving focus.
-	 * @param {string} text
-	 */
 	function announceText(text) {
 		politeRegion ||= createPoliteRegion();
 		politeRegion.textContent = '';
@@ -1952,11 +1670,6 @@
 		}, 30);
 	}
 
-	/**
-	 * Copies text to the clipboard.
-	 * @param {string} text
-	 * @returns {Promise<void>} settles after the attempt, never rejects
-	 */
 	function copyText(text) {
 		if (window.isSecureContext && navigator.clipboard) return navigator.clipboard.writeText(text).catch(() => {});
 		copyThroughField(text);
@@ -1971,8 +1684,6 @@
 		return document.body.lastElementChild;
 	}
 
-	/* The older route: select the text in an off-screen field and ask the
-     document to copy the selection. */
 	function copyThroughField(text) {
 		const scratch = document.createElement('textarea');
 		scratch.value = text;
@@ -1983,7 +1694,7 @@
 		try {
 			document.execCommand('copy');
 		} catch {
-			/* No other way is left to try. */
+
 		}
 		scratch.remove();
 	}
@@ -1992,31 +1703,6 @@
 	window.Basalt.copyText = copyText;
 })();
 
-/**
- * Button behaviors, demonstrated on buttons.html and loaders.html.
- *   Basalt.buttonState(button, state, label)
- *       state is 'idle', 'loading', 'success' (or 'done') or 'error' (or
- *       'failed'). A .btn-loading built from __idle, __busy, __done and
- *       __fail spans shows whichever matches. A .btn-loading-swap trades its
- *       __icon for a spinner, check or warning and its __label for label.
- *       Busy buttons get aria-busy and aria-disabled, never disabled, so
- *       they hold focus; clicks on them are dropped.
- *   Basalt.buttonProgress(button, fraction)  fraction runs 0 to 1; fills a
- *       .btn-loading-progress and prints the percent into [data-btn-progress].
- *   [data-basalt-confirm]       first click asks, a second one within
- *                               data-confirm-ms (3000 by default) fires a
- *                               bubbling 'basalt:confirm'.
- *   [data-basalt-segmented]     slides the thumb of a .basalt-segmented.
- *   [data-basalt-speed-dial]    opens and closes a .basalt-speed-dial.
- *   [data-basalt-copy="text"]   copies that text, or the value of the field it
- *                               points to ("#coupon"). Wears .is-copied
- *                               briefly; when it has a data-bs-title, the
- *                               tooltip reads data-basalt-copy-done
- *                               ("Copied") meanwhile.
- *   [data-basalt-shortcut="n"]  pressing N clicks it, unless a field has
- *                               focus.
- * For buttons inserted later, call window.Basalt.buttons(root).
- */
 (() => {
 	'use strict';
 
@@ -2031,8 +1717,6 @@
 	const DIAL_STEPS = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
 	const restingFaces = new WeakMap();
 
-	/* Each kind of button, the hook that marks it and the set that remembers
-     which ones are already wired. */
 	const BINDINGS = [
 		{ selector: '[data-basalt-confirm]', wire: armConfirm, wired: new WeakSet() },
 		{ selector: '[data-basalt-segmented]', wire: fitSegmented, wired: new WeakSet() },
@@ -2042,8 +1726,7 @@
 
 	function start() {
 		window.Basalt.buttonState = setButtonState;
-		/* A page that relabels an idle swap button asks it to forget the face it
-       remembered, so the new label is what comes back after the next send. */
+
 		setButtonState.forget = (button) => restingFaces.delete(button);
 		window.Basalt.buttonProgress = setButtonProgress;
 		window.Basalt.buttons = wireButtons;
@@ -2052,10 +1735,6 @@
 		document.addEventListener('DOMContentLoaded', () => window.Basalt.buttons());
 	}
 
-	/**
-	 * Wires every button hook found under root; buttons seen before are skipped.
-	 * @param {ParentNode} [root=document]
-	 */
 	function wireButtons(root) {
 		const scope = root || document;
 		for (const { selector, wire, wired } of BINDINGS) {
@@ -2067,12 +1746,6 @@
 		}
 	}
 
-	/**
-	 * Puts a loading button into one of its states.
-	 * @param {HTMLElement} button  a .btn-loading or .btn-loading-swap
-	 * @param {string} requested    'idle', 'loading', 'success'/'done' or 'error'/'failed'
-	 * @param {string} [label]      caption a swap button shows while not idle
-	 */
 	function setButtonState(button, requested, label) {
 		if (!button) return;
 		const state = STATE_ALIASES[requested] || requested || 'idle';
@@ -2097,11 +1770,6 @@
 		if (part) announce(part.textContent.trim());
 	}
 
-	/**
-	 * Sets how far a progress button has come.
-	 * @param {HTMLElement} button
-	 * @param {number} fraction  0 to 1; values outside are clamped
-	 */
 	function setButtonProgress(button, fraction) {
 		const clamped = Math.min(1, Math.max(0, fraction));
 		button.style.setProperty('--btn-progress', `${clamped}`);
@@ -2109,8 +1777,6 @@
 		if (readout) readout.textContent = `${Math.round(clamped * 100)}%`;
 	}
 
-	/* A swap button keeps its width while busy and remembers its first icon
-     and caption, which come back when it returns to idle. */
 	function swapFace(button, state, label, icon, caption) {
 		if (!restingFaces.has(button)) restingFaces.set(button, { icon: icon.innerHTML, text: caption.textContent });
 		const resting = restingFaces.get(button);
@@ -2121,8 +1787,6 @@
 		if (idle) button.style.minWidth = '';
 	}
 
-	/* While a button is busy its clicks never reach anyone, so a double
-     click cannot submit twice. */
 	function dropBusyClick(event) {
 		if (!event.target.closest?.('.btn-loading.is-loading')) return;
 		event.preventDefault();
@@ -2167,8 +1831,6 @@
 		}
 	}
 
-	/* The radios inside carry the value; this only slides the thumb so it
-     sits under whichever label is checked. */
 	function fitSegmented(group) {
 		if (!group.querySelector('.basalt-segmented-thumb')) {
 			group.insertAdjacentHTML('beforeend', '<span class="basalt-segmented-thumb" aria-hidden="true"></span>');
@@ -2178,11 +1840,11 @@
 			if (!prefersStill()) group.classList.add('is-moving');
 			slideThumb();
 		});
-		/* Only the thumb's own slide ends the move: the labels' color fades end sooner and bubble up here too. */
+
 		group.addEventListener('transitionend', (event) => {
 			if (event.target.classList.contains('basalt-segmented-thumb')) group.classList.remove('is-moving');
 		});
-		/* The labels are watched too, padding included: a group held to its width can keep its size while the labels inside change theirs, and their sides narrow with the window. */
+
 		if ('ResizeObserver' in window) {
 			const watcher = new ResizeObserver(() => requestAnimationFrame(slideThumb));
 			watcher.observe(group);
@@ -2226,11 +1888,6 @@
 			return dial.classList.contains('is-open');
 		}
 
-		/**
-		 * Opens or closes the dial; closed actions leave the tab order.
-		 * @param {boolean} expanded
-		 * @param {boolean} [returnFocus]  on closing, put focus back on the toggle
-		 */
 		function setExpanded(expanded, returnFocus) {
 			dial.classList.toggle('is-open', expanded);
 			toggle.setAttribute('aria-expanded', String(expanded));
@@ -2238,7 +1895,6 @@
 			if (returnFocus && !expanded) toggle.focus();
 		}
 
-		/* Arrows walk round the actions and the toggle; Escape folds it up. */
 		function onDialKey(event) {
 			if (!isExpanded()) return;
 			if (event.key === 'Escape') {
@@ -2259,7 +1915,7 @@
 		const doneText = button.getAttribute('data-basalt-copy-done') || 'Copied';
 		const tooltip =
 			hoverText && window.bootstrap ? bootstrap.Tooltip.getOrCreateInstance(button, { title: hoverText }) : null;
-		/* A button that is only a copy glyph shows a check while the copy is fresh. */
+
 		const glyph = button.querySelector(':scope > .bi-copy');
 		let revertTimer = 0;
 
@@ -2289,9 +1945,6 @@
 		}
 	}
 
-	/* Text that begins with #, . or [ and names an element copies that
-     element's value or text. Anything else, an order number such as
-     "#4821-KX" included, is copied exactly as written. */
 	function copyPayload(spec) {
 		if (!/^[#.[]/.test(spec)) return spec;
 		const source = tryQuery(spec);
@@ -2307,8 +1960,6 @@
 		}
 	}
 
-	/* A single letter clicks the visible button it is bound to, unless the
-     visitor is typing, holding a modifier, or a dialog or menu is open. */
 	function pressShortcut(event) {
 		if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || isTypingIn(event.target)) return;
 		if (document.querySelector('.modal.show, .dropdown-menu.show')) return;
@@ -2335,7 +1986,6 @@
 		return null;
 	}
 
-	/* Removing the class and forcing a reflow lets the flash play again. */
 	function replayFlash(button) {
 		button.classList.remove('is-fired');
 		void button.offsetWidth;
@@ -2357,30 +2007,6 @@
 	start();
 })();
 
-/**
- * Menus, searchable menus and the command menu. dropdowns.html shows each
- * one; the command palette dialog lives on modals.html.
- *   [data-basalt-command]       a search box above grouped results, placed
- *                               on the page, in a dropdown or in a dialog.
- *                               Fires 'basalt:command'; el.basaltCommand
- *                               exposes reset() and search(text).
- *   [data-basalt-dd-search]     a dropdown with a field that filters it.
- *                               Fires 'basalt:pick'.
- *   [data-basalt-dd-multi]      checkboxes plus select-all, a count and chips
- *                               that remove a choice. Fires 'basalt:change'.
- *   .dropdown-submenu           a nested menu: hover, click or Right opens it,
- *                               Left or Escape closes it, and it flips at the
- *                               viewport edge (or opens under its row when
- *                               neither side has room).
- *   [data-basalt-context="#m"]  right-click, Shift+F10 or the menu key opens
- *                               #m at that spot. Fires 'basalt:context' and
- *                               'basalt:pick'.
- *   [data-basalt-confirm-item]  confirms inside the menu first; the second
- *                               pick fires 'basalt:confirm'.
- *   Inside any open menu, typing a letter jumps to the next item with it.
- * For menus inserted later call window.Basalt.menus(root), or
- * window.Basalt.command(el) for a single command menu.
- */
 (() => {
 	'use strict';
 	if (!window.bootstrap) return;
@@ -2391,15 +2017,12 @@
 		return panel.parentElement.querySelector('[data-bs-toggle="dropdown"]');
 	}
 
-	/** Closes the dropdown that owns a menu and hands back its toggle. */
 	function closeDropdown(panel) {
 		const toggle = toggleOf(panel);
 		if (toggle) bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
 		return toggle;
 	}
 
-	/* Bootstrap listens for menu keys on document during capture. A menu
-     with keys of its own must hear them before that, so it listens on window. */
 	function onKeysFirst(scope, handler) {
 		window.addEventListener(
 			'keydown',
@@ -2410,12 +2033,6 @@
 		);
 	}
 
-	/**
-	 * Wraps every place the words occur in <mark>, merging hits that touch or
-	 * overlap. Works on text nodes only, so typed input never becomes markup.
-	 * @param {Element} holder   element whose own text is highlighted
-	 * @param {string[]} words   lower-case search words; [] clears the marks
-	 */
 	function mark(holder, words) {
 		if (!pristineText.has(holder)) pristineText.set(holder, holder.textContent);
 		const source = pristineText.get(holder);
@@ -2449,19 +2066,6 @@
 		}
 	}
 
-	/**
-	 * Command menu: a combobox field over a role="listbox" of role="option"
-	 * items (data-value, data-keywords) sorted into .basalt-command-group
-	 * blocks. Arrows step, Ctrl+Home and Ctrl+End jump to either end, Enter
-	 * picks, and a first Escape only empties the search.
-	 * [data-basalt-command-term] echoes the search and
-	 * [data-basalt-command-count] the number of hits. Picking fires a bubbling
-	 * 'basalt:command' with { value, label, item }. Inside a dropdown, opening
-	 * focuses the search and a pick closes the menu; inside a .modal, showing it
-	 * focuses the search. Closing either clears the search.
-	 * The element gains Basalt.command with reset() and search(text).
-	 * @param {HTMLElement} root  the .basalt-command element
-	 */
 	function bindCommand(root) {
 		const field = root.querySelector('.basalt-command-input');
 		const listbox = root.querySelector('.basalt-command-list');
@@ -2480,7 +2084,7 @@
 
 		field.addEventListener('input', applySearch);
 		field.addEventListener('keydown', (event) => {
-			/* Keys that finish a word in an input method belong to it. */
+
 			if (event.isComposing || event.keyCode === 229) return;
 			const action = keyAction(event);
 			if (!action) return;
@@ -2488,7 +2092,7 @@
 			action(event);
 		});
 		for (const entry of entries) {
-			/* Pressing a result must not pull focus out of the search field. */
+
 			entry.el.addEventListener('mousedown', (event) => event.preventDefault());
 			entry.el.addEventListener('click', () => pick(entry));
 			entry.el.addEventListener('mousemove', () => {
@@ -2509,14 +2113,11 @@
 		}
 		applySearch();
 		root.basaltCommand = {
-			/** Empties the search and shows every result again. */
+
 			reset() {
 				clearSearch();
 			},
-			/**
-			 * Runs a search as if it had been typed, then focuses the field.
-			 * @param {string} text
-			 */
+
 			search(text) {
 				field.value = text;
 				applySearch();
@@ -2536,7 +2137,6 @@
 			return { el, texts, label, haystack };
 		}
 
-		/* Which keys the field claims; anything not listed here is left alone. */
 		function keyAction(event) {
 			const jump = (event.ctrlKey || event.metaKey) && matches.length > 0;
 			const table = {
@@ -2545,8 +2145,7 @@
 				Home: jump ? () => focusEntry(matches[0], true) : null,
 				End: jump ? () => focusEntry(matches.at(-1), true) : null,
 				Enter: () => pick(focused),
-				/* The first Escape clears the search; the next one reaches the
-           dropdown or dialog and closes it. */
+
 				Escape: field.value
 					? (keyEvent) => {
 							keyEvent.stopPropagation();
@@ -2582,11 +2181,6 @@
 			applySearch();
 		}
 
-		/**
-		 * Moves the active state to an entry, or clears it when there is none.
-		 * @param {object|undefined} entry
-		 * @param {boolean} [scroll]  keep the entry in view inside the list
-		 */
 		function focusEntry(entry, scroll) {
 			if (focused) {
 				focused.el.classList.remove('is-active');
@@ -2603,8 +2197,6 @@
 			if (scroll) keepInList(focused.el);
 		}
 
-		/* Only the list scrolls. scrollIntoView would drag the whole window
-       along when the menu sits low on the page. */
 		function keepInList(node) {
 			const frame = listbox.getBoundingClientRect();
 			const box = node.getBoundingClientRect();
@@ -2631,12 +2223,6 @@
 		}
 	}
 
-	/**
-	 * Searchable menu: a field above the dropdown's items narrows them as the
-	 * visitor types. Picking an item fires a bubbling 'basalt:pick' with
-	 * { value, item }.
-	 * @param {HTMLElement} root  the [data-basalt-dd-search] wrapper
-	 */
 	function bindDdSearch(root) {
 		const field = root.querySelector('.basalt-dd-search-input');
 		const panel = root.querySelector('.dropdown-menu');
@@ -2647,7 +2233,7 @@
 
 		field.addEventListener('input', narrow);
 		field.addEventListener('keydown', (event) => {
-			/* Keys that finish a word in an input method belong to it. */
+
 			if (event.isComposing || event.keyCode === 229) return;
 			if (event.key === 'ArrowDown') {
 				event.preventDefault();
@@ -2658,7 +2244,7 @@
 				if (left.length === 1) left[0].click();
 			}
 		});
-		/* Up from the topmost item climbs back into the field. */
+
 		onKeysFirst(panel, (event) => {
 			if (event.key !== 'ArrowUp' || event.target !== reachable()[0]) return;
 			event.preventDefault();
@@ -2701,11 +2287,6 @@
 		}
 	}
 
-	/* Multi-select
-	   A checklist living inside a menu. The select-all box turns half-checked
-	   while only some rows are ticked, the toggle carries a running count,
-	   and each ticked value becomes a chip that can be removed by itself.
-	   Every change fires 'basalt:change' with detail.values. */
 	function wireChecklistMenu(holder) {
 		const menu = holder.querySelector('.dropdown-menu');
 		const opener = holder.querySelector('[data-bs-toggle="dropdown"]');
@@ -2726,8 +2307,7 @@
 			bootstrap.Dropdown.getOrCreateInstance(opener).hide();
 			opener.focus();
 		});
-		/* The rows are labels, not .dropdown-item links, so Bootstrap's own
-       arrow handling would skip them; the arrows walk the boxes instead. */
+
 		keysBeforeBootstrap(menu, (event) => {
 			const step = MENU_ARROW_STEPS.get(event.key);
 			if (!step) return;
@@ -2781,8 +2361,6 @@
 			}
 		}
 
-		/* Focus moves to the chip on the left of the gap, or back to the toggle
-       once no chip is left to take it. */
 		function dropChip(option, place) {
 			option.checked = false;
 			sync();
@@ -2799,9 +2377,6 @@
 		}
 	}
 
-	/* Shared by the menu helpers that follow: the step each arrow key takes
-     through a list, the selector for an item that can still be chosen,
-     and which binder each kind of menu markup gets, in binding order. */
 	const MENU_ARROW_STEPS = new Map([
 		['ArrowDown', 1],
 		['ArrowUp', -1],
@@ -2817,21 +2392,11 @@
 
 	document.addEventListener('keydown', jumpToTypedLetter);
 
-	/**
-	 * Binds one command menu if it has not been bound yet.
-	 * @param {Element} element  a [data-basalt-command] container
-	 * @returns {object|undefined} the element's Basalt.command controller
-	 */
 	window.Basalt.command = (element) => {
 		if (element && firstVisit(element, '_basaltCommandBound')) bindCommand(element);
 		return element && element.basaltCommand;
 	};
 
-	/**
-	 * Binds every menu enhancement found under root; markup that is already
-	 * bound is skipped, so it is safe to call again after adding menus.
-	 * @param {ParentNode} [root=document]
-	 */
 	window.Basalt.menus = (root) => {
 		const scope = root || document;
 		for (const box of scope.querySelectorAll('[data-basalt-command]')) window.Basalt.command(box);
@@ -2843,11 +2408,6 @@
 	};
 	document.addEventListener('DOMContentLoaded', () => window.Basalt.menus());
 
-	/* Nested menus: an li.dropdown-submenu with its own toggle and inner
-     .dropdown-menu. Fine pointers open it on hover; a click, Right arrow or
-     Enter open it anywhere; Left arrow or Escape fold it back. It flips to
-     the left side when the right side has no room, and opens under its row
-     when neither side has. */
 	function wireNestedMenu(branch) {
 		const handle = branch.querySelector(':scope > .dropdown-submenu-toggle');
 		const panel = branch.querySelector(':scope > .dropdown-menu');
@@ -2880,19 +2440,16 @@
 			const at = entries.indexOf(document.activeElement);
 			entries[(at + step + entries.length) % entries.length].focus();
 		});
-		/* Set when the pointer left while the focus kept the submenu open; the
-       focus leaving it then folds it. */
+
 		let pointerAway = false;
 		if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-			/* Pointing never opens it while a sibling's submenu holds the
-         keyboard's focus: that one would fold and lose it. */
+
 			branch.addEventListener('mouseenter', () => {
 				clearTimeout(leaveDelay);
 				pointerAway = false;
 				if (!focusInSibling()) unfold(false);
 			});
-			/* Not while the keyboard's focus is in it: folding would take the
-         focused item away with it. */
+
 			branch.addEventListener('mouseleave', () => {
 				leaveDelay = setTimeout(() => {
 					if (panel.contains(document.activeElement)) pointerAway = true;
@@ -2903,13 +2460,11 @@
 		panel.addEventListener('focusout', (event) => {
 			if (pointerAway && !panel.contains(event.relatedTarget)) foldBranch(branch);
 		});
-		/* The focus leaving the whole branch, for anywhere outside its list,
-       folds it too. */
+
 		branch.addEventListener('focusout', (event) => {
 			if (event.relatedTarget && !branch.contains(event.relatedTarget)) foldBranch(branch);
 		});
-		/* Hiding the whole menu takes its open branches with it, and moving to
-       a plain item of the parent list folds this one. */
+
 		const owner = branch.closest('.dropdown, .btn-group, .dropup, .dropend, .dropstart');
 		const ownerToggle = owner && owner.querySelector(':scope > [data-bs-toggle="dropdown"]');
 		ownerToggle?.addEventListener('hide.bs.dropdown', () => foldBranch(branch));
@@ -2917,8 +2472,6 @@
 			if (!branch.contains(event.target)) foldBranch(branch);
 		});
 
-		/* Whether the focus is in another submenu's open panel; a sibling's own
-       row having the focus (after Escape folds it) does not count. */
 		function focusInSibling() {
 			return [...branch.parentElement.querySelectorAll(':scope > .dropdown-submenu')].some(
 				(other) =>
@@ -2935,16 +2488,13 @@
 			for (const other of branch.parentElement.querySelectorAll(':scope > .dropdown-submenu')) {
 				if (other !== branch) foldBranch(other);
 			}
-			/* Measured at its natural width, not the narrow-screen one it may
-         have kept from the last time it opened. */
+
 			branch.classList.remove('is-below');
 			panel.classList.add('show');
 			handle.setAttribute('aria-expanded', 'true');
-			/* Beside the row when that side has room, on the other side when
-         only that one has, and under the row when neither does (a narrow
-         screen), so it is never cut off. */
+
 			const edge = document.documentElement.clientWidth - 8;
-			/* Its 0.3rem gap from the row needs room too. */
+
 			const gap = 0.3 * parseFloat(getComputedStyle(document.documentElement).fontSize);
 			const width = panel.getBoundingClientRect().width;
 			const row = branch.getBoundingClientRect();
@@ -2953,24 +2503,18 @@
 			branch.classList.toggle('is-flipped', !endFits && startFits);
 			const below = !endFits && !startFits;
 			branch.classList.toggle('is-below', below);
-			/* Under the row it starts at the row's left edge, moved back in when
-         that would run it past either edge of the screen. */
+
 			const shift = Math.max(8 - row.left, Math.min(0, edge - row.left - width));
 			panel.style.left = below ? `${shift}px` : '';
 			if (focusFirst) choices()[0]?.focus();
 		}
 	}
 
-	/** Closes the nested menu held by a submenu item. */
 	function foldBranch(branch) {
 		branch.querySelector(':scope > .dropdown-menu')?.classList.remove('show');
 		branch.querySelector(':scope > .dropdown-submenu-toggle')?.setAttribute('aria-expanded', 'false');
 	}
 
-	/* Context menus: data-basalt-context="#menu" on an area. A right-click on
-     one of its children, or Shift+F10 / the menu key while a child has
-     focus, opens #menu beside it. The menu hears 'basalt:context' with
-     detail.target, then 'basalt:pick' once an item is chosen. */
 	function wireContextMenu(zone) {
 		const sheet = document.querySelector(zone.getAttribute('data-basalt-context'));
 		if (!sheet) return;
@@ -3020,11 +2564,9 @@
 		document.addEventListener('pointerdown', (event) => {
 			if (!sheet.contains(event.target)) hide(false);
 		});
-		/* A scroll or resize takes the menu away under the keyboard: if the focus was
-		   in it, it goes back to the row the menu was for, without scrolling to it. */
+
 		const hideWhereItWas = () => hide(sheet.contains(document.activeElement), true);
-		/* Capturing on the document hears scrolls inside any scrolling panel too,
-		   which never reach the window; a scroll inside the menu itself doesn't count. */
+
 		document.addEventListener(
 			'scroll',
 			(event) => {
@@ -3034,8 +2576,6 @@
 		);
 		window.addEventListener('resize', hideWhereItWas);
 
-		/* The menu opens at the pointer, kept 8px inside the viewport, and
-       flips above the point when it would run off the bottom. */
 		function showAt(row, x, y) {
 			subject = row;
 			for (const marked of zone.querySelectorAll('.is-target')) marked.classList.remove('is-target');
@@ -3059,7 +2599,6 @@
 		}
 	}
 
-	/** Finds the direct child of zone that contains node, or null. */
 	function rowWithin(zone, node) {
 		for (let step = node; step; step = step.parentElement) {
 			if (step.parentElement === zone) return step;
@@ -3067,8 +2606,6 @@
 		return null;
 	}
 
-	/* Two-step items: the first choice asks inside the open menu and keeps
-     it up; choosing again fires 'basalt:confirm'. */
 	function wireConfirmItem(choice) {
 		const menu = choice.closest('.dropdown-menu');
 		const opener = menu && menu.parentElement.querySelector('[data-bs-toggle="dropdown"]');
@@ -3086,7 +2623,7 @@
 		choice.addEventListener('blur', settle);
 		choice.addEventListener('mouseleave', settle);
 		if (!opener) return;
-		/* The menu stays open while it asks; any other reason to hide wins. */
+
 		opener.addEventListener('hide.bs.dropdown', (event) => {
 			const fromHere = event.clickEvent && choice.contains(event.clickEvent.target);
 			if (fromHere && choice.classList.contains('is-asking')) event.preventDefault();
@@ -3098,9 +2635,6 @@
 		}
 	}
 
-	/* Type to jump: in an open menu, or on the toggle that just opened one,
-     a printable key moves focus to the next item whose label starts with
-     that letter, wrapping past the end. */
 	function jumpToTypedLetter(event) {
 		const { key, target } = event;
 		if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || !/\S/.test(key)) return;
@@ -3138,8 +2672,6 @@
 		return element.offsetWidth > 0 || element.offsetHeight > 0 || element.getClientRects().length > 0;
 	}
 
-	/* Bootstrap listens for menu keys on document while capturing, so a menu
-     that runs its own keys must hear them earlier, on window. */
 	function keysBeforeBootstrap(container, handler) {
 		window.addEventListener(
 			'keydown',
@@ -3150,7 +2682,6 @@
 		);
 	}
 
-	/** Marks an element as bound under flag; true only the first time. */
 	function firstVisit(element, flag) {
 		if (element[flag]) return false;
 		element[flag] = true;
@@ -3158,26 +2689,10 @@
 	}
 })();
 
-/**
- * A stack of toasts in one corner of the page; the markup is on
- * toasts.html. window.Basalt.toasts:
- *   push(options)   shows a toast and returns { el, update(options), dismiss() }.
- *                   Options: tone, icon, title, text, duration in ms (0 keeps
- *                   it up), actions [{ label, ghost, onClick }], onClose(reason).
- *   position(name)  bottom-end, bottom-center, top-end or top-center.
- *   clear()         closes every toast.
- * Timers hold while the pointer or focus is on the stack and while the tab
- * is hidden. Alt+T jumps to the newest toast and Esc closes the focused one.
- * onClose receives 'timeout', 'close' or 'action'; an action whose onClick
- * returns false leaves its toast up.
- */
 (() => {
 	'use strict';
 	if (window.Basalt.toasts) return;
 
-	/* How many toasts may stand at once, the spacing when fanned out and
-     when folded, the narrowest width worth squeezing beside a panel, and
-     the default icon for each tone. */
 	const LIMIT = 6;
 	const SPREAD_GAP = 10;
 	const FOLD_STEP = 14;
@@ -3191,8 +2706,6 @@
 		loading: 'bi-arrow-repeat',
 	};
 
-	/* Everything the stack knows. The shell is built on the first push;
-     preferred is the corner position() asked for, corner the one in use. */
 	const pile = {
 		shell: null,
 		rack: null,
@@ -3220,11 +2733,6 @@
 		window.Basalt.toasts = { push: toastNote, position: setCorner, clear: clearAll };
 	}
 
-	/**
-	 * Shows a toast on top of the stack.
-	 * @param {object} options  tone, icon, title, text, duration, actions, onClose
-	 * @returns {{el: HTMLElement, update: Function, dismiss: Function}}
-	 */
 	function toastNote(options) {
 		ensureShell();
 		const card = { spec: { ...options }, node: document.createElement('div') };
@@ -3258,7 +2766,6 @@
 		return card.api;
 	}
 
-	/** Moves the stack to another corner: bottom-end, bottom-center, top-end or top-center. */
 	function setCorner(where) {
 		pile.preferred = where;
 		if (!pile.shell) {
@@ -3268,7 +2775,6 @@
 		arrange();
 	}
 
-	/** Closes every toast in the stack. */
 	function clearAll() {
 		for (const card of [...pile.cards]) retire(card, 'close');
 	}
@@ -3313,11 +2819,10 @@
 		});
 	}
 
-	/* Builds a toast's content from its options; called again by update(). */
 	function paint(card) {
 		const { spec, node } = card;
 		const tone = spec.tone || 'primary';
-		/* The loading tone is styled as .basalt-notice-busy (its spinning ring, _toast.scss). */
+
 		const toneClass = tone === 'loading' ? 'busy' : tone;
 		node.className = `toast show basalt-notice basalt-notice-piled basalt-notice-${toneClass}`;
 		node.setAttribute('role', tone === 'danger' ? 'alert' : 'status');
@@ -3344,7 +2849,7 @@
 		const focusInside = node.contains(document.activeElement);
 		node.replaceChildren(face, meter);
 		card.face = face;
-		/* New content replaced what held focus, so focus stays in the toast. */
+
 		if (focusInside) (face.querySelector('.basalt-notice-action') || node).focus();
 	}
 
@@ -3384,8 +2889,6 @@
 		arrange();
 	}
 
-	/* Focus left with a closed toast: the next toast takes it, or, when the
-     stack is empty, whatever had focus before Alt+T, else the page. */
 	function handOffFocus(place) {
 		const successor = pile.cards[Math.min(place, pile.cards.length - 1)];
 		if (successor) {
@@ -3407,8 +2910,6 @@
 		pile.frame = requestAnimationFrame(tickAll);
 	}
 
-	/* One animation frame for every timed toast: spends the elapsed time
-     unless the stack is held, and keeps running while any toast is timed. */
 	function tickAll(now) {
 		const elapsed = pile.stamp ? now - pile.stamp : 0;
 		pile.stamp = now;
@@ -3426,10 +2927,6 @@
 		if (!pile.frame) pile.stamp = 0;
 	}
 
-	/* While the pointer or focus is on the stack it stays fanned out where
-     it is. Folded, its corner is chosen from its height; a narrower spot
-     wraps text onto more lines, so the height is measured and the choice
-     checked a second time. */
 	function arrange() {
 		if (!pile.rack) return;
 		if (!pile.pointerIn && !pile.focusIn) {
@@ -3446,8 +2943,6 @@
 		return count ? pile.cards[0].height + Math.min(count - 1, 2) * FOLD_STEP : 0;
 	}
 
-	/* Fanned out, toasts sit one under another; folded, the two behind the
-     front one peek out, smaller, at the front one's height. */
 	function positionCards() {
 		const { cards } = pile;
 		const spread = pile.pointerIn || pile.focusIn;
@@ -3475,7 +2970,7 @@
 			card.node.style.zIndex = String(cards.length - depth);
 			card.node.classList.toggle('is-behind', tucked);
 			card.node.classList.toggle('is-gone', !spread && depth > 2);
-			/* A tucked toast is out of reach until the stack fans out. */
+
 			card.node.inert = tucked;
 		}
 		let stackHeight = 0;
@@ -3484,10 +2979,6 @@
 		pile.rack.style.setProperty('--basalt-stack-h', `${stackHeight}px`);
 	}
 
-	/* The stack keeps to its preferred corner (bottom-end unless position()
-     said otherwise) and stays clear of an open drawer or dialog: beside it
-     when there is room, else in the top corner if the panel leaves that
-     free, else at the bottom, lifted over the panel's footer buttons. */
 	function chooseCorner(height) {
 		const viewW = document.documentElement.clientWidth;
 		const narrow = viewW < 576;
@@ -3538,7 +3029,6 @@
 		return { corner, width, avoid, lift };
 	}
 
-	/* True when a stack of this width in this corner overlaps no open panel. */
 	function isClear(area, corner, width, avoid) {
 		const { viewW, viewH, margin, height } = area;
 		const left = corner.indexOf('center') > 0 ? (viewW - width) / 2 : viewW - margin - avoid - width;
@@ -3559,8 +3049,6 @@
 		else pile.shell.style.removeProperty(name);
 	}
 
-	/* A panel opening, closing or scrolling its footer into view moves the
-     stack, at most once per frame. */
 	function queueLayout() {
 		if (!pile.shell || !pile.cards.length || pile.settling) return;
 		pile.settling = requestAnimationFrame(() => {
@@ -3573,7 +3061,6 @@
 		if (event.target.closest?.('.modal.show, .offcanvas.show')) queueLayout();
 	}
 
-	/* Alt+T brings focus to the newest toast, remembering where it was. */
 	function onJumpKey(event) {
 		if (!event.altKey || event.code !== 'KeyT' || !pile.cards.length) return;
 		event.preventDefault();
@@ -3590,27 +3077,12 @@
 	start();
 })();
 
-/**
- * Badge behaviors; the markup is on badges.html.
- *   [data-basalt-removables]   a row of .basalt-removable badges. A badge
- *                              goes when its close button is pressed, or on
- *                              Delete / Backspace; the arrow keys walk the
- *                              row; [data-basalt-removables-undo] restores
- *                              the last one and [-clear] empties the row.
- *                              Fires 'basalt:removableschange'.
- *   [data-basalt-status-menu]  a .basalt-status pill whose menu changes it.
- *                              Fires 'basalt:statuschange'.
- *   window.Basalt.count(el, n)  sets a .basalt-count corner number, showing
- *                              99+ above 99 and hiding itself at 0.
- * For badges added later, call window.Basalt.badges(root).
- */
 (() => {
 	'use strict';
 	function reduceMotion() {
 		return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
-	/** Restarts a one-shot animation class on target, unless motion is reduced. */
 	function replay(target, animation) {
 		if (!target || reduceMotion()) return;
 		target.classList.remove(animation);
@@ -3619,19 +3091,6 @@
 		target.addEventListener('animationend', () => target.classList.remove(animation), { once: true });
 	}
 
-	/* Removable badges [data-basalt-removables]: a badge's close button, by
-     click or by Delete / Backspace, takes it out of the row and hands focus to
-     the nearest badge left; arrows, Home and End walk the row. The
-     [data-basalt-removables-undo] button restores the latest removal in place,
-     [data-basalt-removables-clear] empties the row in one step, and every
-     change fires "basalt:removableschange" with { items }. */
-
-	/**
-	 * Wires every removable-badge row and status menu under `scope`, or under
-	 * the whole document when it is left out. Already wired ones are skipped,
-	 * so pages call it again after rendering new markup.
-	 * @param {ParentNode} [scope]
-	 */
 	window.Basalt.badges = (scope) => {
 		const host = scope || document;
 		for (const row of host.querySelectorAll('[data-basalt-removables]')) mountRemovableRow(row);
@@ -3640,10 +3099,6 @@
 	window.Basalt.count = window.Basalt.count || setCounter;
 	document.addEventListener('DOMContentLoaded', () => window.Basalt.badges());
 
-	/**
-	 * Brings one removable-badge row to life; a second call does nothing.
-	 * @param {HTMLElement} row  the [data-basalt-removables] wrapper
-	 */
 	function mountRemovableRow(row) {
 		if (row.dataset.basaltRemovablesReady) return;
 		row.dataset.basaltRemovablesReady = 'true';
@@ -3653,7 +3108,7 @@
 		const clearButton = row.querySelector('[data-basalt-removables-clear]');
 		const announcer = row.querySelector('[data-basalt-removables-live]');
 		if (!track) return;
-		/* One entry per removal: the list items it took and the slots they held. */
+
 		const undoLog = [];
 
 		track.addEventListener('click', onTrackClick);
@@ -3716,7 +3171,6 @@
 			if (goal) closerOf(goal).focus();
 		}
 
-		/** Removes `targets` as one undo step, optionally moving focus onward. */
 		function takeOut(targets, moveFocus) {
 			const badges = liveBadges();
 			const kept = (badge) => !targets.includes(badge);
@@ -3737,8 +3191,6 @@
 			else undoButton?.focus();
 		}
 
-		/* The badge's list item leaves once the exit animation ends, or at once
-       when motion is reduced. */
 		function retire(badge) {
 			function detach() {
 				badge.parentElement.remove();
@@ -3775,15 +3227,8 @@
 		}
 	}
 
-	/* Status menu [data-basalt-status-menu]: choosing an item that carries
-     data-status="success|warning|..." repaints the pill, swaps its label and
-     aria-label, and fires "basalt:statuschange" with { status, label }. */
 	const STATUS_TINTS = ['info', 'success', 'warning', 'danger', 'primary'];
 
-	/**
-	 * Hooks up one status menu; a second call does nothing.
-	 * @param {HTMLElement} menu  the [data-basalt-status-menu] wrapper
-	 */
 	function mountStatusMenu(menu) {
 		if (menu.dataset.basaltStatusReady) return;
 		menu.dataset.basaltStatusReady = 'true';
@@ -3829,13 +3274,6 @@
 		}
 	}
 
-	/**
-	 * Sets a .basalt-count corner counter to `n`. Past 99 it reads "99+", at
-	 * zero it hides, and a rise plays the bump. Dot counters only show or hide.
-	 * Published as window.Basalt.count(el, n).
-	 * @param {HTMLElement} badge
-	 * @param {number} n
-	 */
 	function setCounter(badge, n) {
 		if (!badge) return;
 		const previous = parseInt(badge.dataset.count || badge.textContent.trim(), 10) || 0;
@@ -3847,32 +3285,10 @@
 	}
 })();
 
-/**
- * Avatar patterns, all demonstrated on avatars.html.
- *
- * [data-basalt-avatar] data-name="..."  initials plus one of eight tones,
- *   derived from the name so the same person always gets the same color;
- *   window.Basalt.avatar(el) repaints a single one.
- * [data-basalt-avatar-group] data-max="5"  keeps that many faces and folds
- *   the rest into a "+N" button listing them; el.basaltAvatarGroup.set(max)
- *   moves the cut-off later.
- * [data-basalt-avatar-edit]  the camera button, or an image dropped on the
- *   face, swaps the photo behind a filling ring. Nothing leaves the browser.
- *   Fires 'basalt:avatarchange'.
- * [data-basalt-presence]  a menu of data-presence="online|away|busy|offline"
- *   items that sets the status dot. Fires 'basalt:presencechange'.
- *
- * Markup rendered after load is picked up with window.Basalt.avatars(root).
- */
 (() => {
 	'use strict';
 	const DOT_STATES = ['online', 'away', 'busy'];
 
-	/**
-	 * Paints, groups and wires every avatar pattern under `scope`, or under the
-	 * whole document when it is left out. Safe to repeat on the same markup.
-	 * @param {ParentNode} [scope]
-	 */
 	window.Basalt.avatars = (scope) => {
 		const host = scope || document;
 		for (const face of host.querySelectorAll('[data-basalt-avatar]')) paintAvatar(face);
@@ -3891,15 +3307,6 @@
 		return `${count} ${count === 1 ? single : several}`;
 	}
 
-	/* Generated avatar [data-basalt-avatar]: the initials and the tone both
-     come from data-name, so one name always looks the same wherever it shows. */
-
-	/**
-	 * Repaints one generated avatar from its data-name; window.Basalt.avatar(el).
-	 * A face that already holds an <img> keeps it and only takes the tone.
-	 * @param {HTMLElement} face
-	 * @returns {{initials: string, tone: number}}
-	 */
 	function paintAvatar(face) {
 		const name = face.getAttribute('data-name') || '';
 		const letters = monogram(name);
@@ -3911,8 +3318,6 @@
 		return { initials: letters, tone };
 	}
 
-	/* First letter of the first and last words; a single word gives its first two letters.
-	   A title in front (Dr., Prof.) is not part of the person's initials. */
 	function monogram(name) {
 		const words = String(name || '')
 			.trim()
@@ -3925,7 +3330,6 @@
 		return `${opening[0] || ''}${closing}`.toUpperCase();
 	}
 
-	/* A stable 1-8 bucket: a 31-multiplier hash over the name's UTF-16 units. */
 	function toneFor(name) {
 		const key = String(name || '')
 			.trim()
@@ -3934,15 +3338,6 @@
 		return (hash % 8) + 1;
 	}
 
-	/* Avatar group [data-basalt-avatar-group] data-max="5": the first data-max
-     faces stay, the rest hide behind a "+N" button whose dropdown lists each
-     hidden person by data-name and data-meta. */
-
-	/**
-	 * Sets up one overflowing group and exposes el.basaltAvatarGroup.set(max),
-	 * which returns how many faces ended up hidden.
-	 * @param {HTMLElement} group
-	 */
 	function mountAvatarGroup(group) {
 		if (group.basaltAvatarGroup) return;
 		const faces = [...group.querySelectorAll(':scope > .basalt-avatar')];
@@ -3953,7 +3348,7 @@
 
 		function setLimit(max) {
 			const cap = Math.max(1, Math.min(faces.length, parseInt(max, 10) || faces.length));
-			/* A single face over the cap is shown outright rather than as "+1". */
+
 			const visible = faces.length - cap === 1 ? faces.length : cap;
 			const extras = faces.slice(visible);
 			for (const [index, face] of faces.entries()) face.hidden = index >= visible;
@@ -3972,7 +3367,6 @@
 		}
 	}
 
-	/* One dropdown row for a hidden face: a small copy of it, then name and meta. */
 	function rosterEntry(face) {
 		const link = make('a', 'dropdown-item');
 		link.href = face.getAttribute('href') || '#';
@@ -4000,15 +3394,6 @@
 		return node;
 	}
 
-	/* Editable avatar [data-basalt-avatar-edit]: [data-basalt-avatar-edit-pick]
-     opens the file picker and a dropped image works as well. The ring fills
-     while the file is read; the photo only lives in this tab. Fires
-     "basalt:avatarchange" with { file }. */
-
-	/**
-	 * Wires one editable avatar; a second call does nothing.
-	 * @param {HTMLElement} box  the [data-basalt-avatar-edit] wrapper
-	 */
 	function mountAvatarEditor(box) {
 		if (box.dataset.basaltAvatarEditReady) return;
 		box.dataset.basaltAvatarEditReady = 'true';
@@ -4021,8 +3406,7 @@
 		if (!frame || !face || !picker) return;
 		const initialsText = face.textContent.trim();
 		let photoSrc = null;
-		/* Counts loads; a new pick and Remove bump it, so a read or sweep already
-       under way sees it is stale and stops instead of bringing its photo back. */
+
 		let loadCount = 0;
 		let loader = null;
 
@@ -4062,8 +3446,6 @@
 			if (file) readPhoto(file);
 		}
 
-		/* Stops any load under way: its read is aborted, and its sweep, seeing
-       the count has moved on, stops too. Every new pick and Remove start here. */
 		function stopLoading() {
 			loadCount++;
 			loader?.abort();
@@ -4103,8 +3485,6 @@
 			loader.readAsArrayBuffer(file);
 		}
 
-		/* Runs the ring to full in 6% frames, then holds briefly, so even a tiny
-       file shows it before `then` swaps the photo in. */
 		function sweepRing(thisLoad, then) {
 			let filled = 0;
 			requestAnimationFrame(function advance() {
@@ -4145,14 +3525,6 @@
 		}
 	}
 
-	/* Presence picker [data-basalt-presence]: items carrying
-     data-presence="online|away|busy|offline" update the dot, the label and the
-     toggle's aria-label, then fire "basalt:presencechange" with { presence }. */
-
-	/**
-	 * Wires one presence menu; a second call does nothing.
-	 * @param {HTMLElement} picker  the [data-basalt-presence] wrapper
-	 */
 	function mountPresence(picker) {
 		if (picker.dataset.basaltPresenceReady) return;
 		picker.dataset.basaltPresenceReady = 'true';
@@ -4188,23 +3560,6 @@
 	}
 })();
 
-/**
- * Dialog patterns demonstrated on modals.html.
- *  - [data-basalt-dialog-steps] on a dialog's <form>: numbered steps made of
- *    [data-basalt-step-panel] panels with back, next and finish buttons;
- *    next validates the open panel only. Fires 'basalt:steps-done' and
- *    exposes form.basaltSteps.reset().
- *  - [data-basalt-type-confirm="phrase"]: the action unlocks once the phrase
- *    is typed exactly. wrap.basaltTyped.reset().
- *  - [data-basalt-modal-guard] on a .modal with a form: closing it with
- *    unsaved edits asks first. modal.basaltGuard.release().
- *  - [data-basalt-lightbox-set="#modal"]: a picture viewer driven by arrow
- *    keys, thumbnails and swipes.
- * window.Basalt.dialog also offers done(content, text) / clearDone(content)
- * for the success block, flagFields(fields) / clearFlags(root) for invalid
- * fields, busy(btn, on) for a spinner button, and init(root) for dialogs
- * added after the page loaded.
- */
 (() => {
 	'use strict';
 	if (!window.bootstrap) return;
@@ -4229,10 +3584,6 @@
 		document.addEventListener('DOMContentLoaded', () => window.Basalt.dialog.init());
 	}
 
-	/**
-	 * Wires every dialog pattern found inside a part of the page, once each.
-	 * @param {ParentNode} [scope=document] Where to look.
-	 */
 	function scanDialogs(scope) {
 		for (const { selector, wire, wired } of DIALOG_PARTS) {
 			for (const node of pickAll(selector, scope)) {
@@ -4255,15 +3606,6 @@
 		return bootstrap.Modal.getOrCreateInstance(node);
 	}
 
-	/* Success state, field errors and the busy button are public helpers
-     that page scripts call on their own dialogs. */
-
-	/**
-	 * Replaces a dialog's regular parts with its .basalt-done block and
-	 * focuses the block's title so screen readers announce the change.
-	 * @param {Element} content The .modal-content (or any box) holding a .basalt-done block.
-	 * @param {string} [text] Optional message for the block's [data-md-done-text] line.
-	 */
 	function revealSuccess(content, text) {
 		const block = pick('.basalt-done', content);
 		if (!block) return;
@@ -4274,23 +3616,12 @@
 		pick('.basalt-done-title', block)?.focus();
 	}
 
-	/**
-	 * Undoes revealSuccess, bringing the dialog's regular parts back.
-	 * @param {Element} content The same box that was passed to done().
-	 */
 	function hideSuccess(content) {
 		content.classList.remove('is-done');
 		const block = pick('.basalt-done', content);
 		if (block) block.hidden = true;
 	}
 
-	/**
-	 * Flags every field that breaks its own constraints with .is-invalid (so
-	 * its .invalid-feedback shows) and lifts the flag as soon as it is fixed.
-	 * Radios, checkboxes and disabled fields are left alone.
-	 * @param {Iterable<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>} fields
-	 * @returns {Element|null} The first field that failed, or null.
-	 */
 	function markInvalid(fields) {
 		let firstBad = null;
 		for (const field of fields) {
@@ -4316,10 +3647,6 @@
 		});
 	}
 
-	/**
-	 * Removes every .is-invalid flag (and its aria-invalid) inside a box.
-	 * @param {ParentNode} [scope=document]
-	 */
 	function unmarkInvalid(scope) {
 		for (const field of pickAll('.is-invalid', scope)) {
 			field.classList.remove('is-invalid');
@@ -4327,13 +3654,6 @@
 		}
 	}
 
-	/**
-	 * Turns a button's working state on or off. While on, it is disabled
-	 * and shows a spinner beside its data-busy-label (or "Working…"); off
-	 * restores exactly what it showed before.
-	 * @param {HTMLButtonElement} button
-	 * @param {boolean} working
-	 */
 	function toggleBusy(button, working) {
 		if (!working) {
 			if (button.basaltRestingHtml == null) return;
@@ -4352,12 +3672,6 @@
 		button.innerHTML = `<span aria-hidden="true" class="spinner-border"></span>${label}`;
 	}
 
-	/* Stepped dialog: [data-basalt-dialog-steps] sits on the dialog's form.
-     Panels are [data-basalt-step-panel]; the buttons are
-     [data-basalt-step-back], [data-basalt-step-next] and
-     [data-basalt-step-finish]. Next only validates the panel in view.
-     On the last panel each [data-basalt-step-summary="name"] shows what
-     the field of that name holds, a date written out in words. Finishing fires 'basalt:steps-done'. */
 	function wireSteps(form) {
 		const markers = pickAll('.basalt-dialog-steps-item', form);
 		const panels = pickAll('[data-basalt-step-panel]', form);
@@ -4374,12 +3688,12 @@
 		controls.back?.addEventListener('click', () => showStep(current - 1, true));
 		form.addEventListener('submit', (event) => {
 			event.preventDefault();
-			/* Enter inside a field moves forward until the final step. */
+
 			if (current < lastIndex) advance();
 			else form.dispatchEvent(new CustomEvent('basalt:steps-done', { bubbles: true }));
 		});
 		form.basaltSteps = {
-			/** Clears the form and its error flags and returns to step one. */
+
 			reset() {
 				form.reset();
 				unmarkInvalid(form);
@@ -4446,9 +3760,6 @@
 		}
 	}
 
-	/* Typed confirmation: [data-basalt-type-confirm="phrase"] wraps the
-     input. The button it unlocks is the dialog's
-     [data-basalt-type-confirm-action], or whatever data-target names. */
 	function wireTypedConfirm(wrap) {
 		const phrase = wrap.getAttribute('data-basalt-type-confirm');
 		const field = pick('input', wrap);
@@ -4465,7 +3776,7 @@
 			action.click();
 		});
 		wrap.basaltTyped = {
-			/** Empties the field and locks the action again. */
+
 			reset() {
 				field.value = '';
 				compare();
@@ -4473,7 +3784,6 @@
 		};
 		compare();
 
-		/** Length of the stretch at the start of the typed text that matches the phrase. */
 		function matchingPrefix(typed) {
 			const limit = Math.min(typed.length, phrase.length);
 			let length = 0;
@@ -4500,11 +3810,6 @@
 		}
 	}
 
-	/* Unsaved-changes guard: [data-basalt-modal-guard] on a .modal holding a
-     form. While the form differs from how it looked on opening, every way
-     out (Esc, the backdrop, a dismiss button) brings up .basalt-modal-guard
-     instead. [data-basalt-guard-keep] returns to the form and
-     [data-basalt-guard-discard] closes, dropping the edits. */
 	function wireCloseGuard(modal) {
 		const form = pick('form', modal);
 		const prompt = pick('.basalt-modal-guard', modal);
@@ -4523,7 +3828,7 @@
 			if (mayClose || content.classList.contains('is-done') || fingerprint() === openedWith) return;
 			event.preventDefault();
 			prompt.hidden = false;
-			/* Drop and re-add the class so the nudge plays again on every try. */
+
 			content.classList.remove('is-guarding');
 			void content.offsetWidth;
 			if (!motionQuery.matches) content.classList.add('is-guarding');
@@ -4543,7 +3848,7 @@
 			mayClose = false;
 		});
 		modal.basaltGuard = {
-			/** Lets the next close through without asking, for a save that closes the dialog. */
+
 			release() {
 				mayClose = true;
 			},
@@ -4558,11 +3863,6 @@
 		}
 	}
 
-	/* Lightbox: [data-basalt-lightbox-set="#modal"] around
-     [data-basalt-lightbox-item] buttons carrying data-caption and
-     data-note. The first child of each button is the picture shown large.
-     Arrow keys, the side buttons, the thumbnails and a swipe all move
-     through the set. */
 	function wireLightbox(gallery) {
 		const modal = pick(gallery.getAttribute('data-basalt-lightbox-set'));
 		if (!modal) return;
@@ -4627,7 +3927,6 @@
 			return thumb;
 		}
 
-		/** Shows picture `index` (wrapping round), sliding in from the side `direction` points to. */
 		function present(index, direction) {
 			shownIndex = (index + frames.length) % frames.length;
 			const frame = frames[shownIndex];
@@ -4653,32 +3952,10 @@
 	start();
 })();
 
-/**
- * Off-canvas panel patterns demonstrated on offcanvas.html.
- *  - [data-basalt-drawer-views]: nested menu levels in one drawer;
- *    [data-basalt-view-go="name"] opens a level, [data-basalt-view-back]
- *    climbs one, and closing the drawer returns to the top.
- *  - [data-basalt-sheet] with data-snap="50 92": a bottom sheet with a grab
- *    handle that rests at those heights (percent of the window).
- *  - [data-basalt-drawer-resize] with data-min and data-max: a grip that
- *    widens or narrows the drawer by pointer or arrow keys and remembers
- *    the width per drawer id. Fires 'basalt:resize'.
- *  - [data-basalt-push]: a side panel that shifts the content over, opened
- *    and closed by [data-basalt-push-toggle].
- *  - window.Basalt.drawer.recordNav(drawer, count, render): previous and next
- *    record inside a drawer, also on Alt+Up and Alt+Down.
- *  - window.Basalt.drawer.applied(box, items, clearAll, fallback): renders
- *    removable .basalt-applied chips for the active filters.
- * Clicks on a static backdrop hand focus back to the panel, and panels
- * added after load are picked up by window.Basalt.drawer.init(root).
- */
 (() => {
 	'use strict';
 	if (!window.bootstrap) return;
 
-	/* Static backdrop focus: a click on a static backdrop is refused, but it
-     still pulls focus out to the page behind, where Esc and Tab no longer
-     reach the panel. Once that click has settled, focus returns inside. */
 	document.addEventListener('hidePrevented.bs.offcanvas', ({ target: refusedPanel }) => {
 		setTimeout(() => {
 			if (refusedPanel.contains(document.activeElement)) return;
@@ -4686,10 +3963,6 @@
 		}, 0);
 	});
 
-	/* Bootstrap gives focus back on close only when a data-bs-toggle control
-     did the opening. Dialogs and panels shown from a script note whoever
-     held focus as they open and hand it back once they are hidden, unless
-     the page has meanwhile sent focus somewhere deliberate. */
 	const focusBeforeOpen = new WeakMap();
 	const dialogShowEvents = ['show.bs.modal', 'show.bs.offcanvas'];
 	const dialogHiddenEvents = ['hidden.bs.modal', 'hidden.bs.offcanvas'];
@@ -4713,7 +3986,6 @@
 		});
 	}
 
-	/** True when focus sits nowhere useful: on the body, or inside `dialog`. */
 	function focusIsLoose(dialog) {
 		const holder = document.activeElement;
 		return !holder || holder === document.body || dialog.contains(holder);
@@ -4723,8 +3995,6 @@
 		return node.checkVisibility ? node.checkVisibility() : Boolean(node.offsetParent);
 	}
 
-	/* The drawer kinds below are matched by attribute, each bound at most
-     once per element; the flag property is what records the binding. */
 	const drawerKinds = [
 		['[data-basalt-drawer-views]', '_basaltViews', wireDrillViews],
 		['[data-basalt-sheet]', '_basaltSheet', wireBottomSheet],
@@ -4733,12 +4003,7 @@
 	];
 
 	const drawerApi = {
-		/**
-		 * Binds every drawer kind found under `root` that is not bound yet.
-		 * Runs for the whole document on load; call it again for markup
-		 * added later.
-		 * @param {ParentNode} [root=document]
-		 */
+
 		init(root) {
 			const scope = root || document;
 			for (const [selector, flag, wire] of drawerKinds) {
@@ -4756,11 +4021,6 @@
 	window.Basalt.drawer = drawerApi;
 	document.addEventListener('DOMContentLoaded', () => drawerApi.init());
 
-	/* Drill-in drawer: the .basalt-drawer-views-view children (each with
-     data-view and data-title) are levels, the first being the top one.
-     [data-basalt-view-go="name"] goes down a level, [data-basalt-view-back]
-     or Alt+Left comes up, and the title and trail slots follow along.
-     Closing the drawer always lands back on the top level. */
 	function wireDrillViews(drawer) {
 		const levels = [...drawer.querySelectorAll('.basalt-drawer-views-view')];
 		const levelNamed = new Map();
@@ -4801,7 +4061,6 @@
 			opener?.focus();
 		}
 
-		/** Shows one level; a negative `direction` plays the slide backwards. */
 		function showLevel(level, direction) {
 			for (const other of levels) other.hidden = other !== level;
 			level.classList.toggle('is-back', direction < 0);
@@ -4819,11 +4078,6 @@
 		}
 	}
 
-	/* Bottom sheet: an .offcanvas-bottom with a .basalt-sheet-handle button.
-     data-snap lists the resting heights as percentages of the window,
-     lowest first. Dragging the handle resizes it and a low release closes
-     it; a click or Enter flips between the lowest and highest stop, and
-     the arrow keys move one stop at a time. */
 	function wireBottomSheet(sheet) {
 		const grabber = sheet.querySelector('.basalt-sheet-handle');
 		const stops = readSnapStops(sheet.getAttribute('data-snap'));
@@ -4886,8 +4140,7 @@
 					restAt(closestStop(stops, shownPct));
 				}
 			}
-			/* The click that trails a drag still has to see `moved`; forget
-         the gesture only after it. */
+
 			setTimeout(() => {
 				gesture = null;
 			}, 0);
@@ -4902,7 +4155,6 @@
 			.sort((low, high) => low - high);
 	}
 
-	/** Index of the stop nearest `pct`; on a tie the lower stop wins. */
 	function closestStop(stops, pct) {
 		return stops.reduce(
 			(best, stop, index) => (Math.abs(stop - pct) < Math.abs(stops[best] - pct) ? index : best),
@@ -4910,10 +4162,6 @@
 		);
 	}
 
-	/* Resizable drawer: a .basalt-drawer-resize grip inside the panel, with
-     optional data-min and data-max in pixels. The grip drags, or takes the
-     arrow keys, Home and End once focused. Each drawer id remembers its
-     width, and every change fires 'basalt:resize' carrying { width }. */
 	function wireWidthGrip(drawer) {
 		const grip = drawer.querySelector('.basalt-drawer-resize');
 		if (!grip) return;
@@ -4963,7 +4211,6 @@
 			return parseInt(readSetting(memoryKey), 10) || Math.max(narrowest, 400);
 		}
 
-		/** Clamps and paints a width; `remember` also stores it for next time. */
 		function applyWidth(requested, remember) {
 			shownWidth = Math.round(Math.max(narrowest, Math.min(widest(), requested)));
 			drawer.style.setProperty('--bs-offcanvas-width', `${shownWidth}px`);
@@ -4987,10 +4234,6 @@
 		}
 	}
 
-	/* Push drawer: a .basalt-push-panel beside the content, opened and shut
-     by a [data-basalt-push-toggle] button that names it. On narrow screens
-     the panel starts shut, lies over the content, and shuts again on Esc
-     or on a press anywhere outside it. */
 	function wirePushPanel(layout) {
 		const panel = layout.querySelector('.basalt-push-panel');
 		const toggle = layout.querySelector('[data-basalt-push-toggle]');
@@ -5025,19 +4268,6 @@
 		}
 	}
 
-	/**
-	 * Previous and next record inside a drawer: wires
-	 * [data-basalt-record-prev], [data-basalt-record-next], the
-	 * [data-basalt-record-pos] readout, and Alt+Up / Alt+Down. Stepping
-	 * wraps around at either end.
-	 * @param {HTMLElement} drawer the offcanvas holding the controls
-	 * @param {number|{valueOf(): number}} count how many records there are,
-	 *   read again on every step so a live list can pass an object
-	 * @param {(index: number) => void} render draws the record at `index`
-	 * @returns {{ go(index: number, direction: number): void, readonly at: number }}
-	 *   `go` jumps to a record (direction -1, 0 or 1 picks the animation);
-	 *   `at` is the record shown now
-	 */
 	function stepThroughRecords(drawer, count, render) {
 		const earlier = drawer.querySelector('[data-basalt-record-prev]');
 		const later = drawer.querySelector('[data-basalt-record-next]');
@@ -5073,15 +4303,6 @@
 		};
 	}
 
-	/**
-	 * Fills a .basalt-applied box with one removable chip per filter in
-	 * use, plus a Clear all button once there are two or more. After a
-	 * removal, focus lands on the chip now in that place, else on `fallback`.
-	 * @param {HTMLElement} box the .basalt-applied container, emptied first
-	 * @param {{ label: string, remove(): void }[]} items the filters in use
-	 * @param {?Function} clearAll removes every filter; no Clear all without it
-	 * @param {?HTMLElement} fallback where focus goes when no chip is left
-	 */
 	function renderFilterChips(box, items, clearAll, fallback) {
 		box.replaceChildren();
 		for (const [slot, filter] of items.entries()) {
@@ -5112,7 +4333,6 @@
 		box.append(clearButton);
 	}
 
-	/** Restarts an element's CSS animation from its first frame. */
 	function replayAnimation(node) {
 		node.style.animation = 'none';
 		void node.offsetWidth;
@@ -5131,18 +4351,11 @@
 		try {
 			window.localStorage.setItem(key, value);
 		} catch {
-			/* Storage is off, as in some private windows. */
+
 		}
 	}
 })();
 
-/**
- * Dropdowns that open from a page header (.basalt-hero).
- * That header clips its decorative layers, so a menu positioned inside it
- * would be cut off or covered by the cards below. These menus are placed
- * against the viewport instead, kept clear of the sidebar, and basalt.css
- * raises the header while one is open.
- */
 (() => {
 	'use strict';
 	const kit = window.bootstrap;
@@ -5150,8 +4363,6 @@
 	const { Dropdown } = kit;
 	const HERO_TOGGLE = '.basalt-hero [data-bs-toggle="dropdown"]';
 
-	/* Capture-phase listeners run ahead of Bootstrap's own, which covers
-     toggles that arrive after load as well as the ones already here. */
 	function start() {
 		for (const kind of ['click', 'keydown']) document.addEventListener(kind, adoptFromEvent, true);
 		for (const toggle of document.querySelectorAll(HERO_TOGGLE)) placeAgainstViewport(toggle);
@@ -5180,37 +4391,6 @@
 	start();
 })();
 
-/**
- * Tooltips and popovers, as shown on tooltips.html.
- * Bootstrap only starts these on request, so every data-bs-toggle of
- * "tooltip" or "popover" is started here, and Escape dismisses tooltips.
- * Extra behaviors, each set up from its attribute:
- *   [data-basalt-kbd="mod+B"]   tooltip with the label plus its keys (mod
- *       reads Cmd on Apple devices, Ctrl elsewhere); inside a
- *       [data-basalt-tip-group] neighbors open without waiting.
- *   [role="toolbar"][data-basalt-toolbar]   one tab stop, then arrows,
- *       Home and End between the buttons.
- *   .basalt-ellipsis[data-basalt-truncate-tip]   full text on hover, only
- *       while it is clipped.
- *   [data-basalt-toggletip="note"]   an (i) button whose note opens on
- *       click and is read aloud.
- *   icon-only buttons with an aria-label get that label as a tooltip
- *       (opt out with data-basalt-no-tips on the button or a wrapper; menu,
- *       tab, toggle and popover buttons keep only their own part).
- *   Basalt.limit(button, 'reason')   a button at a limit: looks disabled,
- *       stays focusable and says why in its tooltip; Basalt.limit(button)
- *       frees it.
- *   [data-basalt-hint="note"]   on a figure's label: a small (i) after it
- *       whose note shows on hover, focus or tap; labels a page script draws
- *       later are picked up as they appear.
- *   [data-basalt-hovercard="#tpl"]   a preview card on hover or focus.
- *   [data-basalt-popconfirm]   ask before acting (-title, -text, -ok,
- *       -cancel, -tone, -placement); dispatches 'basalt:confirm'.
- *   [data-basalt-edit]   edit one field in place; dispatches 'basalt:edit'.
- *   [data-basalt-tour]   walks [data-basalt-tour-step="n"] one popover at
- *       a time; dispatches 'basalt:tourend'.
- * For markup added later, call window.Basalt.tips(root).
- */
 (() => {
 	'use strict';
 	const kit = window.bootstrap;
@@ -5230,18 +4410,14 @@
 		['Home', () => 0],
 		['End', (at, size) => size - 1],
 	]);
-	/* How long a tooltip waits after the pointer leaves its button, for the
-     pointer to cross the gap onto the tooltip. */
+
 	const CROSSING_TIME = 100;
-	/* Set while Escape or leaving the page hides the tooltips: those close
-     them even with the pointer resting on one. */
+
 	let dismissing = false;
-	/* The icon buttons whose tooltip is open now (initIconTips), and the wait
-     before the ones the pointer has left are closed. */
+
 	const openIconTips = new Set();
 	let iconTipSweep = 0;
-	/* Counts each tooltip's shows and hides, so a wait begun before one
-     (the pointer leaving a tooltip) does nothing after it. */
+
 	const tipRounds = new WeakMap();
 	const nextRound = (owner) => {
 		const round = (tipRounds.get(owner) || 0) + 1;
@@ -5252,11 +4428,6 @@
 
 	watchDocument();
 
-	/**
-	 * Collects the matches for `selector` under `scope` (the whole document
-	 * when absent) that no earlier pass has claimed, and claims them by
-	 * setting the `flag` property, so each element is set up only once.
-	 */
 	function pick(scope, selector, flag) {
 		const fresh = [];
 		for (const el of (scope || document).querySelectorAll(selector)) {
@@ -5267,20 +4438,6 @@
 		return fresh;
 	}
 
-	/* Document-wide rules. A tooltip that opens because focus came back
-     to its button (after a toast, dialog or drawer closed) is canceled,
-     since nobody pointed at it. A finger has no hover to end, so a tap
-     never opens a hover or focus tooltip: the phone fires mouseenter and
-     focus for the tap and nothing ever closes it again. Tooltips set to
-     open on click, and ones shown on purpose (Copied, the reason a button
-     is at its limit), still show.
-     Escape hides open tooltips, which Bootstrap leaves on screen, unless
-     the owner is pinned. And no tooltip survives leaving the page, so
-     none is waiting when the back button restores it.
-     The pointer can cross from a button onto its tooltip and rest there:
-     hiding waits a moment after the pointer leaves the button, a tooltip
-     with the pointer on it stays open, and leaving the tooltip hides it
-     (WCAG 1.4.13, so its text can be read under a magnifier). */
 	function watchDocument() {
 		let touched = false;
 		Tooltip.Default.delay = { show: 0, hide: CROSSING_TIME };
@@ -5316,12 +4473,7 @@
 			if (dismissing || !bubble?.matches(':hover')) return;
 			event.preventDefault();
 			const owner = event.target;
-			/* Each time the pointer leaves the tooltip, wait for it to cross
-         the gap; coming back onto the tooltip or its button cancels the
-         wait. If it ends with the pointer elsewhere and the button not
-         keyboard-focused, the tooltip hides; on the button, the button's
-         own leave or blur hides it later. A wait from an earlier show or
-         hide does nothing. */
+
 			let wait = 0;
 			const stay = () => window.clearTimeout(wait);
 			const letGo = () => {
@@ -5357,9 +4509,6 @@
 		});
 	}
 
-	/** True for a tooltip a tap may open: one set to open on click or by
-	 * hand, one pinned open, or one a script is showing as feedback (a
-	 * fresh copy). */
 	function openedOnPurpose(owner) {
 		const trigger = owner.getAttribute('data-bs-trigger') || '';
 		return (
@@ -5370,8 +4519,6 @@
 		);
 	}
 
-	/* Every open bubble is hidden through its owner, and a bubble whose
-	   owner is gone is removed outright. */
 	function hideAllTips() {
 		dismissing = true;
 		for (const bubble of document.querySelectorAll('.tooltip')) {
@@ -5383,7 +4530,6 @@
 		dismissing = false;
 	}
 
-	/** Starts every plain Bootstrap tooltip, then every popover, under root. */
 	function initBootstrapTips(root) {
 		const within = root || document;
 		const kinds = [
@@ -5395,8 +4541,6 @@
 		}
 	}
 
-	/* Shortcut tooltips read their label from aria-label and their keys from
-     data-basalt-kbd, and announce the keys through aria-keyshortcuts. */
 	function initShortcutTips(scope) {
 		for (const el of pick(scope, '[data-basalt-kbd]', '_basaltShortcutTip')) {
 			el.setAttribute(
@@ -5432,8 +4576,6 @@
 		return row;
 	}
 
-	/* In a group the first tooltip waits half a second. Once one has shown,
-     the group stays warm for 400ms and the next opens straight away. */
 	function runInGroup(el, tip, group) {
 		let delay = 0;
 		function reveal(now) {
@@ -5465,7 +4607,6 @@
 		for (const [type, handler] of Object.entries(handlers)) el.addEventListener(type, handler);
 	}
 
-	/** Roving focus for a [role="toolbar"][data-basalt-toolbar]: one tab stop. */
 	function initToolbars(scope) {
 		for (const bar of pick(scope, '[role="toolbar"][data-basalt-toolbar]', '_basaltToolbarKeys')) {
 			bar.addEventListener('keydown', (event) => {
@@ -5483,9 +4624,6 @@
 		}
 	}
 
-	/* A clipped label offers its full text as a tooltip, and takes a tab
-     stop so the keyboard can reach it, only while it is actually cut off.
-     Each change is reported through basalt:truncate. */
 	function initTruncateTips(scope) {
 		const labels = pick(scope, '[data-basalt-truncate-tip]', '_basaltTruncateTip');
 		if (labels.length === 0) return;
@@ -5515,9 +4653,6 @@
 		label.dispatchEvent(new CustomEvent('basalt:truncate', { bubbles: true, detail: { truncated: clipped } }));
 	}
 
-	/* Toggletips open on click, one at a time. The note is written into the
-     bubble (a role="status" region) only after it shows, so it is read
-     aloud, and the bubble is nudged left when it would leave the window. */
 	function initToggletips(scope) {
 		const wraps = pick(scope, '[data-basalt-toggletip]', '_basaltToggletipReady');
 		if (wraps.length === 0) return;
@@ -5558,9 +4693,6 @@
 		}
 	}
 
-	/* The (i) rides on the label's last word inside a span that never breaks,
-     so it can't wrap onto a line of its own, and sits in the text's own line
-     even when the label is a flex or grid box. */
 	function attachHint(label, button) {
 		const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT, {
 			acceptNode: (node) => (node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
@@ -5574,8 +4706,7 @@
 			label.append(tail);
 			return;
 		}
-		/* In a flex or grid label every piece of text is its own item, with
-		   the box's gap between them; one span keeps the words a sentence. */
+
 		if (/flex|grid/.test(getComputedStyle(last.parentElement).display)) {
 			const words = document.createElement('span');
 			last.before(words);
@@ -5589,21 +4720,14 @@
 		tail.append(word, button);
 	}
 
-	/* Hints explain a figure in one line. The (i) is a real button, so it can
-     be reached by keyboard and tapped; its note is a tooltip that names the
-     figure it belongs to. */
 	let hintCount = 0;
 	function initHints(scope) {
 		for (const label of pick(scope, '[data-basalt-hint]', '_basaltHint')) {
 			const note = label.getAttribute('data-basalt-hint');
-			/* A copy of a label that already carries its button keeps that one. */
+
 			if (!note || label.querySelector('.basalt-hint')) continue;
 			const name = label.textContent.trim().replace(/\s+/g, ' ');
-			/* Inside a control (a metric tile that is itself a button) a second
-			   button would nest one control in another. There the (i) is only a
-			   mark that shows the note on hover, and the control reads the note
-			   out as its description. The note sits hidden beside the control, not
-			   inside it, so it is not read as part of the control's name too. */
+
 			const host = label.closest('button, a[href], [role="button"], [role="tab"], summary');
 			if (host) {
 				const mark = document.createElement('span');
@@ -5637,11 +4761,6 @@
 		}
 	}
 
-	/* A button that shows only an icon says what it does on hover and
-     keyboard focus, from its own aria-label, so nobody has to guess. Buttons
-     with words, close buttons and those that already have a tip are left
-     alone. The tip reads the label each time, so a toggle that renames
-     itself stays right. */
 	function initIconTips(scope) {
 		for (const el of pick(
 			scope,
@@ -5654,8 +4773,7 @@
 				el.hasAttribute('title') ||
 				el.hasAttribute('data-bs-title') ||
 				el.hasAttribute('data-basalt-kbd') ||
-				/* Bootstrap allows one component per element; menus, tabs, toggle
-				   buttons and popovers own theirs. */
+
 				/^(dropdown|tab|pill|list|button|tooltip|popover)$/.test(el.getAttribute('data-bs-toggle') || '') ||
 				el.matches('[data-basalt-hovercard], [data-basalt-popconfirm], [data-basalt-edit]') ||
 				window.bootstrap?.Popover?.getInstance(el) ||
@@ -5673,16 +4791,13 @@
 			});
 			el.addEventListener('shown.bs.tooltip', () => openIconTips.add(el));
 			el.addEventListener('hidden.bs.tooltip', () => openIconTips.delete(el));
-			/* A mouse hover or keyboard focus shows the tip. A tap does not, so
-			   it never stays behind once the button has opened its menu or
-			   drawer; a button at a limit answers a tap below, to say why. */
+
 			el.addEventListener('pointerenter', (event) => {
 				if (event.pointerType !== 'mouse') return;
 				closeIconTips(el);
 				tip.show();
 			});
-			/* A finger "leaves" the moment it lifts, so only a mouse hides the tip
-			   this way; a tapped limit hides on its own timer. */
+
 			el.addEventListener('pointerleave', (event) => {
 				if (event.pointerType === 'mouse' && !el.matches(':focus-visible')) tip.hide();
 			});
@@ -5696,11 +4811,6 @@
 		}
 	}
 
-	/* One icon tooltip at a time: pointing at another icon button closes the
-     ones the pointer has left, and so does the pointer resting anywhere else
-     for a moment, so a quick sweep across a row of buttons (the palette
-     swatches) never leaves a tooltip behind. A tooltip with the pointer on
-     it, or on its button, or whose button has keyboard focus, stays. */
 	function closeIconTips(except) {
 		dismissing = true;
 		for (const owner of [...openIconTips]) {
@@ -5721,8 +4831,6 @@
 		iconTipSweep = window.setTimeout(() => closeIconTips(null), CROSSING_TIME * 3);
 	});
 
-	/* A button at a limit, set through Basalt.limit, stays reachable so its
-     tooltip can say why it can't be used, and swallows its own clicks. */
 	const limitOf = (el) => el.getAttribute('data-basalt-limit') || '';
 	function setLimit(button, reason) {
 		if (!button) return;
@@ -5741,8 +4849,7 @@
 			});
 		if (!reason && !button.hasAttribute('data-basalt-icon-tip')) Tooltip.getInstance(button)?.hide();
 	}
-	/* The click is stopped before anything else hears it, so the button's own
-     action never runs; a tap shows the reason instead, for a moment. */
+
 	let limitShown = null;
 	document.addEventListener(
 		'click',
@@ -5762,8 +4869,6 @@
 		true,
 	);
 
-	/* Page scripts draw many figures and buttons after load; their hints and
-     icon tips are wired as they arrive. */
 	function watchHints() {
 		let queued = false;
 		new MutationObserver((records) => {
@@ -5795,20 +4900,10 @@
 		button.setAttribute('aria-expanded', 'false');
 	}
 
-	/* Popovers that hold buttons or fields share two helpers. Bootstrap marks
-     every popover role="tooltip", which stops being true once it can be
-     operated, so these take a dialog role, receive focus, and give it back
-     on Escape or a press outside. */
-
-	/** The popover's element, while Bootstrap has one built. */
 	function tipOf(inst) {
 		return inst?.tip;
 	}
 
-	/**
-	 * Calls `onClose(false)` on any mousedown outside both the trigger and its
-	 * popover. Returns the function that stops listening.
-	 */
 	function outsideCloser(trigger, inst, onClose) {
 		function onPress(event) {
 			const popover = tipOf(inst);
@@ -5819,9 +4914,6 @@
 		return () => document.removeEventListener('mousedown', onPress);
 	}
 
-	/* Hover cards: data-basalt-hovercard names a <template> whose first
-     element is cloned into a popover when the trigger is hovered or
-     focused. */
 	function initHovercards(scope) {
 		for (const trigger of pick(scope, '[data-basalt-hovercard]', '_basaltHovercardReady')) attachHovercard(trigger);
 	}
@@ -5838,7 +4930,7 @@
 			content: () => template.content.firstElementChild.cloneNode(true),
 			offset: [0, 10],
 			fallbackPlacements: ['top-start', 'bottom-start'],
-			/* The card starts where the name starts instead of centering on it. */
+
 			popperConfig: (config) => ({
 				...config,
 				placement: trigger.getAttribute('data-basalt-hovercard-placement') || 'bottom-start',
@@ -5889,10 +4981,6 @@
 		});
 	}
 
-	/* Confirm popover, set up from data-basalt-popconfirm. A click asks the
-     question with Cancel and a confirm button beside it; "basalt:confirm"
-     bubbles from the trigger only after the confirm button is pressed.
-     Cancel holds focus when the question appears. */
 	function setUpConfirm(trigger) {
 		let view = null;
 		let release = null;
@@ -5908,8 +4996,6 @@
 			},
 		});
 
-		/* Closing without an answer hands focus back to the trigger, unless the
-       popover closed because the visitor clicked somewhere else. */
 		function settle(accepted, returnFocus = true) {
 			release?.();
 			release = null;
@@ -5927,7 +5013,7 @@
 				event.stopPropagation();
 				settle(false);
 			} else if (event.key === 'Tab') {
-				/* With only two buttons inside, Tab either way swaps between them. */
+
 				event.preventDefault();
 				(document.activeElement === view.cancel ? view.confirm : view.cancel).focus();
 			}
@@ -5953,19 +5039,10 @@
 		});
 	}
 
-	/** Reads data-basalt-popconfirm-<name>, falling back when it is missing or empty. */
 	function confirmSetting(trigger, name, fallback) {
 		return trigger.getAttribute(`data-basalt-popconfirm-${name}`) || fallback;
 	}
 
-	/**
-	 * Builds the body of one confirm popover. The heading and the line under it
-	 * share a random suffix so the popover can be labeled and described by them.
-	 * @param {HTMLElement} trigger  The button carrying the data-basalt-popconfirm-* settings.
-	 * @param {(accepted: boolean) => void} settle  Called with the visitor's answer.
-	 * @returns {{card: HTMLElement, heading: HTMLElement, detail: HTMLElement,
-	 *   cancel: HTMLButtonElement, confirm: HTMLButtonElement}}
-	 */
 	function confirmCard(trigger, settle) {
 		const suffix = Math.random().toString(36).slice(2, 8);
 		const card = document.createElement('div');
@@ -5982,9 +5059,6 @@
 		return { card, heading, detail, cancel, confirm };
 	}
 
-	/* Edit in place, set up from data-basalt-edit: a popover holding one
-     number field. Saving a valid number stores it back on the trigger and
-     sends "basalt:edit" with detail.value. */
 	function setUpEditor(trigger) {
 		const fieldId = `basalt-edit-${++uid}`;
 		let form = null;
@@ -6003,7 +5077,6 @@
 			},
 		});
 
-		/** Puts the popover away; Escape and Cancel also send focus back to the trigger. */
 		function dismiss(returnFocus) {
 			release?.();
 			release = null;
@@ -6024,7 +5097,7 @@
 			if (tipOf(popover)?.classList.contains('show')) {
 				dismiss(true);
 			} else {
-				/* Only one editor stays open: any other open one is clicked shut first. */
+
 				for (const other of document.querySelectorAll('[data-basalt-edit][aria-expanded="true"]')) {
 					if (other !== trigger) other.click();
 				}
@@ -6050,14 +5123,6 @@
 		});
 	}
 
-	/**
-	 * Builds the editor form: a label, the number field with its optional
-	 * prefix and suffix, an error line and the Cancel / Save pair.
-	 * @param {string} fieldId  Id for the input; the error line takes it plus "-err".
-	 * @param {(name: string, fallback: string) => string} setting  Reads data-basalt-edit-<name>.
-	 * @param {(value: string) => void} save  Receives the cleaned value once it passes.
-	 * @returns {HTMLFormElement}
-	 */
 	function editSheetForm(fieldId, setting, save) {
 		const prefix = setting('prefix', '');
 		const suffix = setting('suffix', '');
@@ -6107,9 +5172,6 @@
 		return form;
 	}
 
-	/* Guided tour, set up from data-basalt-tour. Each [data-basalt-tour-step="n"]
-     gets a popover in turn, lowest number first. Next and Back, the arrow
-     keys and Escape move through it, and "basalt:tourend" reports the end. */
 	const TOUR_ARROWS = new Map([
 		['ArrowRight', 1],
 		['ArrowLeft', -1],
@@ -6141,10 +5203,9 @@
 				stepWithArrow(event);
 			}
 		});
-		/* A layout change would leave the popover behind its step otherwise. */
+
 		window.addEventListener('resize', () => popover?.update());
 
-		/* Arrow keys only steer the tour while focus is inside its popover. */
 		function stepWithArrow(event) {
 			const move = TOUR_ARROWS.get(event.key);
 			if (!move) return;
@@ -6210,14 +5271,6 @@
 		}
 	}
 
-	/**
-	 * Builds the popover body for one tour step: its position, title and text,
-	 * a dot per step, Back (after the first step), Next or Finish, and a close button.
-	 * @param {HTMLElement[]} stops  Every step of the tour, in order.
-	 * @param {number} index  The step being shown.
-	 * @param {{visit: (index: number) => void, finish: (completed: boolean) => void}} moves
-	 * @returns {HTMLElement}
-	 */
 	function tourCard(stops, index, moves) {
 		const stop = stops[index];
 		const last = index === stops.length - 1;
@@ -6237,8 +5290,6 @@
 		return card;
 	}
 
-	/* A tooltip has no business staying up over the control that was just
-     pressed, or under a drawer or dialog that is opening. */
 	function closeTooltips(owner) {
 		const TooltipType = window.bootstrap?.Tooltip;
 		if (!TooltipType) return;
@@ -6260,7 +5311,6 @@
 		document.addEventListener(opening, () => closeTooltips());
 	}
 
-	/* Every helper above, in the order a fresh scope is wired. */
 	const tipSetups = [
 		initShortcutTips,
 		initToolbars,
@@ -6281,22 +5331,10 @@
 		initBootstrapTips,
 	];
 
-	/**
-	 * Wires every tooltip and popover behavior inside a scope. Elements that
-	 * were wired before are skipped, so calling it again after rendering
-	 * new markup is safe.
-	 * @param {ParentNode} [root=document]  Where to look; the whole page when omitted.
-	 */
 	window.Basalt.tips = (root) => {
 		for (const setup of tipSetups) setup(root);
 	};
-	/**
-	 * Marks a button as unusable for a reason the tooltip gives, or frees it.
-	 * Use it in place of button.disabled wherever a limit is reached, so the
-	 * person learns why instead of meeting a dead button.
-	 * @param {HTMLElement} button
-	 * @param {string} [reason]  why it can't be used now; empty frees it.
-	 */
+
 	window.Basalt.limit = setLimit;
 	document.addEventListener('DOMContentLoaded', () => {
 		window.Basalt.tips();
@@ -6304,29 +5342,11 @@
 	});
 })();
 
-/**
- * Small text helpers, demonstrated on typography.html.
- *   [data-basalt-type-scale]   each [data-basalt-type-row] measures its own
- *       sample and prints the size, line height and weight it renders at;
- *       window.Basalt.typeScaleUnit('px' | 'rem') changes the unit.
- *   kbd[data-basalt-key="mod"]   prints the key this device uses (Cmd on
- *       Apple devices, Ctrl elsewhere); keys inside [data-basalt-keys-live]
- *       light up while they are held down.
- *   [data-basalt-clamp-toggle]   Read more for the .basalt-clamp it names in
- *       aria-controls, visible only while that text is clipped.
- *   .basalt-breadcrumb-collapse   hides the middle of a long trail behind one
- *       button (data-basalt-breadcrumb-max, default 4) and dispatches
- *       'basalt:breadcrumbopen' when it is expanded.
- * For markup added later, call window.Basalt.text(root).
- */
 (() => {
 	'use strict';
 	const onApple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 	const MODIFIER_LABELS = onApple ? { mod: '⌘', shift: '⇧', alt: '⌥' } : { mod: 'Ctrl', shift: 'Shift', alt: 'Alt' };
 
-	/* Hints typed straight into the copy are swapped for what this keyboard
-     says: ⌘ ⌥ ⇧ ↩ ⌫ on Apple devices, Ctrl Alt Shift Enter elsewhere. The
-     shortcuts themselves take either form (Cmd or Ctrl, Backspace or Delete). */
 	const WRITTEN_KEYS = onApple
 		? {
 				Ctrl: '⌘',
@@ -6356,10 +5376,7 @@
 	let scalesFollowLayout = false;
 
 	function start() {
-		/**
-		 * Switches every type scale on the page to one unit and measures again.
-		 * @param {'px'|'rem'} unit
-		 */
+
 		window.Basalt.typeScaleUnit = (unit) => {
 			for (const entry of scales) {
 				entry.unit = unit;
@@ -6367,11 +5384,6 @@
 			}
 		};
 
-		/**
-		 * Wires the type scales, key labels, Read more toggles and collapsing
-		 * breadcrumbs inside a scope. Already wired elements are left alone.
-		 * @param {ParentNode} [root=document]  Where to look; the whole page when omitted.
-		 */
 		window.Basalt.text = (root) => {
 			setUpScales(root);
 			labelKeys(root);
@@ -6381,8 +5393,6 @@
 		document.addEventListener('DOMContentLoaded', () => window.Basalt.text());
 	}
 
-	/* Matching elements in scope that nothing has claimed yet; each one is
-     flagged on the way out so a second pass skips it. */
 	function unclaimed(scope, selector, flag) {
 		const found = [];
 		for (const el of (scope || document).querySelectorAll(selector)) {
@@ -6393,8 +5403,6 @@
 		return found;
 	}
 
-	/* Type scale: the figures come from the browser's own rendering at the
-     current width, so they are always what is really on screen. */
 	function setUpScales(scope) {
 		for (const scale of unclaimed(scope, '[data-basalt-type-scale]', '_basaltTypeScale')) {
 			const entry = { scale, unit: scale.getAttribute('data-basalt-type-unit') || 'px' };
@@ -6412,7 +5420,7 @@
 			frame = requestAnimationFrame(remeasure);
 		}
 		window.addEventListener('resize', remeasureNextFrame);
-		/* Line boxes can shift once the web fonts have loaded. */
+
 		document.fonts?.ready?.then(remeasure);
 	}
 
@@ -6431,8 +5439,6 @@
 		}
 	}
 
-	/* Key labels: data-basalt-key="mod" becomes ⌘ on Apple devices and Ctrl
-     elsewhere, and keys inside [data-basalt-keys-live] light up while held. */
 	function labelKeys(scope) {
 		const base = scope || document;
 		for (const key of base.querySelectorAll('kbd[data-basalt-key]')) {
@@ -6464,12 +5470,11 @@
 			key.textContent = WRITTEN_KEYS[written];
 			return;
 		}
-		/* A combined hint such as ⌘K in the top bar. */
+
 		const combo = /^(⌘|Ctrl)\s*\+?\s*(\S)$/.exec(written);
 		if (combo) key.textContent = `${onApple ? '⌘' : 'Ctrl '}${combo[2]}`;
 	}
 
-	/** Lights or dims the live keys that match a keyboard event. */
 	function pressKeys(event, down) {
 		const names = keyNamesFor(event);
 		if (names.length === 0) return;
@@ -6486,8 +5491,6 @@
 		return [];
 	}
 
-	/* Read more: the button only shows while the text it controls is clipped,
-     or while that text is expanded and can be folded again. */
 	function setUpClamps(scope) {
 		for (const button of unclaimed(scope, '[data-basalt-clamp-toggle]', '_basaltClamp')) {
 			const body = document.getElementById(button.getAttribute('aria-controls'));
@@ -6511,8 +5514,6 @@
 		button.hidden = body.classList.contains('is-open') ? false : body.scrollHeight <= body.clientHeight + 1;
 	}
 
-	/* Collapsing breadcrumb: the first level and the last (max - 1) levels
-     stay, everything between waits behind a button that restores the trail. */
 	function foldBreadcrumbs(scope) {
 		for (const trail of unclaimed(scope, '.basalt-breadcrumb-collapse', '_basaltBreadcrumb')) {
 			const limit = Math.max(2, Number(trail.getAttribute('data-basalt-breadcrumb-max')) || 4);
@@ -6536,7 +5537,7 @@
 		more.addEventListener('click', () => {
 			for (const level of hidden) level.classList.remove('is-folded');
 			holder.remove();
-			/* The first level shown takes the focus: its link or menu button, or the level itself. */
+
 			const control = hidden[0].querySelector(
 				'a[href], button:not(:disabled), [tabindex]:not(:disabled):not([tabindex="-1"])',
 			);
@@ -6554,13 +5555,6 @@
 	start();
 })();
 
-/* 
-   Scroll fades
-     Any strip that scrolls sideways (tabs, tags, chips, filter rows) fades
-     out at the edge that has more to see, so the visitor can tell there is
-     more there. Found automatically; tables and wide grids are left alone.
-     Opt out with data-basalt-no-fade.
-    */
 (() => {
 	'use strict';
 	const seen = new WeakSet();
@@ -6573,12 +5567,12 @@
 		if (el.matches('pre, code, textarea, input') || el.hasAttribute('data-basalt-no-fade')) return false;
 		const cs = getComputedStyle(el);
 		if (cs.overflowX !== 'auto' && cs.overflowX !== 'scroll') return false;
-		/* A wide table's wrapper dims its edges the same way, at any height. */
+
 		if (el.querySelector(':scope > table, :scope > .table')) return el.clientHeight > 0;
 		if (el.querySelector('table, canvas, svg.basalt-graph-svg, textarea, pre')) return false;
 		return el.clientHeight > 0 && el.clientHeight < 160;
 	}
-	/* Reads everything first and writes after, so a scan costs one layout. */
+
 	function scan() {
 		const found = [];
 
@@ -6594,8 +5588,7 @@
 			update(el);
 		}
 	}
-	/* Pages that tick (clocks, timers) change the DOM every second, so
-     rescans are batched and spaced out. */
+
 	let timer = 0;
 	function later() {
 		clearTimeout(timer);
@@ -6611,26 +5604,10 @@
 	});
 })();
 
-/* 
-   Motion (opt-in, overview pages only)
-   [data-basalt-motion] on a container: its top-level cards rise into
-   place once, 30ms apart (at most ten of them). [data-basalt-countup] on a
-   headline figure: it counts up from zero once, keeping its prefix,
-   suffix, decimals and thousands commas. Both are skipped when the
-   visitor asks for reduced motion. The styles are in basalt.css. Charts
-   keep Chart.js's draw-in, set to 0.6s, and none with reduced motion.
-   All opening movement waits for Basalt.settled: the moment the page has
-   finished building its charts and lists. Started any earlier, it would
-   stall behind that work and stutter.
-    */
 (() => {
 	'use strict';
 	let isSettled = false;
-	/* Every page script has run by DOMContentLoaded; the frame after it shows
-	   the stage whole (basalt.css keeps it hidden until then). A deferred
-	   script runs while the document is already "interactive" but before that
-	   event, so only a finished document counts as ready; load is the backstop
-	   for a copy of basalt.js added after DOMContentLoaded. */
+
 	const built = () => requestAnimationFrame(() => document.documentElement.classList.add('basalt-built'));
 	if (document.readyState === 'complete') built();
 	else {
@@ -6648,8 +5625,7 @@
 			);
 		const idle = () =>
 			window.requestIdleCallback ? requestIdleCallback(go, { timeout: 400 }) : setTimeout(go, 80);
-		/* A page that shows loading placeholders ([aria-busy="true"]) settles
-		   once its real content is in, and never later than 1.5s after opening. */
+
 		const began = performance.now();
 		const quiet = () => {
 			if (document.querySelector('.basalt-stage [aria-busy="true"]') && performance.now() - began < 1500)
@@ -6661,32 +5637,27 @@
 	});
 	window.Basalt = window.Basalt || {};
 	window.Basalt.settled = settled;
-	/* Charts draw in once, quickly; a chart that sets its own animation keeps it. */
+
 	if (window.Chart) {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.Chart.defaults.animation = false;
 		else Object.assign(window.Chart.defaults.animation, { duration: 600, easing: 'easeOutQuart' });
-		/* A hovered ring or pie slice keeps its own color and only lifts out;
-		   Chart.js would otherwise darken it into a shade off the palette. */
+
 		for (const kind of ['doughnut', 'pie', 'polarArea']) {
 			const defaults = window.Chart.defaults.datasets[kind];
 			if (!defaults) continue;
 			defaults.hoverBackgroundColor = (context, options) => options.backgroundColor;
 			defaults.hoverBorderColor = (context, options) => options.borderColor;
 		}
-		/* Every chart draws without moving at first. One on screen stays
-		   hidden until the page has settled, then rises; one out of sight
-		   (below the fold, in a closed tab) plays its draw-in the first time
-		   it scrolls into view, so its bars rise as it appears. */
+
 		if (window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			const play = (chart) => {
 				if (!chart.canvas) return;
 				chart.canvas.classList.remove('basalt-chart-held');
-				/* A chart the page has replaced or destroyed meanwhile is left alone. */
+
 				if (!chart.$basaltWaiting || window.Chart.getChart(chart.canvas) !== chart) return;
 				chart.$basaltWaiting = false;
 				chart.options.animation = chart.$basaltAnimation;
-				/* Inside a card that is still rising, the chart shows its empty
-				   axes and starts once the card is mostly in, so the rise is seen. */
+
 				const card = chart.canvas.closest('.basalt-enter');
 				const wait = card ? 220 + (parseFloat(card.style.animationDelay) || 0) : 0;
 				chart.reset();
@@ -6699,9 +5670,7 @@
 					if (window.Chart.getChart(chart.canvas) === chart) chart.update();
 				}, wait);
 			};
-			/* The observer says whether each chart is on screen without making the
-			   browser measure the page, which would cost a frame just as the
-			   motion starts. One out of sight shows, still, until it comes in. */
+
 			const waiting = new IntersectionObserver(
 				(entries) => {
 					for (const entry of entries) {
@@ -6735,8 +5704,6 @@
 	window.Basalt.countUp = countUp;
 	if (still.matches) return;
 
-	/* Every animation on the page, the cards' and the page's own, holds its
-	   first frame until the page has settled, then all of them play together. */
 	if (!isSettled) document.documentElement.classList.add('basalt-motion-held');
 	for (const box of document.querySelectorAll('[data-basalt-motion]')) {
 		const cards = Array.from(box.querySelectorAll('.card')).filter((c) => !c.parentElement.closest('.card'));
@@ -6746,23 +5713,14 @@
 		});
 	}
 
-	/* Page scripts draw their figures as the document finishes parsing, so
-	   the count waits one frame after that to find them too. */
 	document.addEventListener('DOMContentLoaded', () =>
 		requestAnimationFrame(() => countUp(document.querySelectorAll('[data-basalt-countup]'))),
 	);
 
-	/**
-	 * Rolls each figure up from zero to the text it holds, keeping its prefix,
-	 * suffix, decimals and thousands commas; does nothing for visitors who ask
-	 * for less motion. Pages call it again on figures they draw later.
-	 * @param {Iterable<Element>} figures
-	 */
 	function countUp(figures) {
 		if (still.matches) return;
 		for (const el of figures) {
-			/* Only the text that holds the number moves, so a unit set in its
-			   own element beside it stays put. */
+
 			const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
 			let node = walker.nextNode();
 			while (node && !/[0-9]/.test(node.nodeValue)) node = walker.nextNode();
@@ -6770,7 +5728,7 @@
 			const label = el.textContent.trim();
 			const text = node.nodeValue;
 			const m = text.match(/^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)([^]*)$/);
-			/* A date or a range ("Oct 8, 2026", "19 of 29") is not one figure. */
+
 			if (!m || /[0-9]/.test(m[3])) continue;
 			const target = parseFloat(m[2].replace(/,/g, ''));
 			const decimals = (m[2].split('.')[1] || '').length;
@@ -6782,12 +5740,12 @@
 					: v.toFixed(decimals)) +
 				m[3];
 			el.setAttribute('aria-label', label);
-			/* The figure shows its starting zero at once and counts once the page has settled. */
+
 			node.nodeValue = show(0);
 			let began = null;
 			let shown = node.nodeValue;
 			const step = (now) => {
-				/* The page's own script rewrote the figure: let it be. */
+
 				if (!node.isConnected || (shown !== null && node.nodeValue !== shown)) {
 					el.removeAttribute('aria-label');
 					return;
@@ -6804,39 +5762,27 @@
 	}
 })();
 
-/*
-   Bars grow into view
-   A bar fill (a class ending in -fill, -bar, -meter-fill or -len, or a
-   Bootstrap .progress-bar) that sits in its track like a fill grows out of
-   it once, the first time it scrolls into view: sideways from the left for
-   a horizontal bar, up from the base for a column. Bars drawn while the page
-   opens are all found; ones drawn later by a filter or a tab change are left
-   alone. [data-basalt-no-grow] on a bar or any parent opts it out. Skipped
-   for visitors who ask for less motion. The styles are in basalt.css.
-    */
 (() => {
 	'use strict';
 	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.IntersectionObserver) return;
 	const NAMED = /(?:^|-)(?:fill|bar|meter-fill|len)$|^progress-bar$/;
-	/* Pieces of a stacked bar would grow one by one, so they stay put. */
+
 	const PIECE = /(?:^|-)(?:seg|part|block|text|track)(?:-|$)/;
 	const seen = new WeakSet();
-	/* A stacked bar's track is often named like a bar itself (-bar), so it is
-	   kept apart from the bars already looked at. */
+
 	const stacks = new WeakSet();
 	let open = true;
 
 	function shape(el) {
-		/* Something that already animates itself (a page's own ring draw-in)
-		   is left to it. */
+
 		if (el.closest('[data-basalt-no-grow]') || getComputedStyle(el).animationName !== 'none') return null;
 		if (el instanceof SVGElement) return arcOrLine(el);
-		/* Icon names end in -fill too (bi-star-fill); an icon is not a bar. */
+
 		if (el.matches('i, [class^="bi"], [class*=" bi-"]')) return null;
 		const names = Array.from(el.classList);
 		const r = el.getBoundingClientRect();
 		if (r.width < 1 || r.height < 1) return null;
-		/* A stacked bar grows as one: its first piece stands for the track. */
+
 		if (names.some((n) => /(?:^|-)seg$/.test(n))) return null;
 		if (!names.some((n) => NAMED.test(n)) || names.some((n) => PIECE.test(n))) return null;
 		if (getComputedStyle(el).transform !== 'none') return null;
@@ -6846,8 +5792,6 @@
 		return null;
 	}
 
-	/* A ring's arc is a dash set as "share total" on a small svg; a sparkline
-	   is a small svg whose class names it a spark or a trend. */
 	function arcOrLine(el) {
 		if (el.matches('svg')) {
 			const box = el.getBoundingClientRect();
@@ -6872,12 +5816,8 @@
 		return 'arc';
 	}
 
-	/* A row of five or more small, alike, colored pieces with no text, such
-	   as a block meter or a strip of daily columns, moves as a wave: the
-	   pieces rise or fill one after another. Columns rise from their base;
-	   blocks on one line fill in from the left. */
 	function waveOf(row) {
-		/* A spark drawn as svg columns waves too. */
+
 		if (row.matches('svg') && /spark|trend/.test(row.getAttribute('class') || '')) {
 			const columns = Array.from(row.querySelectorAll('rect'));
 			return columns.length >= 5 ? [columns, 'y'] : null;
@@ -6902,7 +5842,6 @@
 		return axis ? [alike, axis] : null;
 	}
 
-	/* The track behind a stacked bar, found from its pieces. */
 	function stackOf(el) {
 		if (!Array.from(el.classList).some((n) => /(?:^|-)seg$/.test(n))) return null;
 		const track = el.parentElement;
@@ -6914,8 +5853,6 @@
 		return track;
 	}
 
-	/* A bar shrunk to nothing has no area to be seen, so its track is
-	   watched instead, and grows every bar waiting inside it. */
 	const waiting = new Map();
 	const watch = new IntersectionObserver(
 		(entries) => {
@@ -6923,7 +5860,7 @@
 				if (!entry.isIntersecting) continue;
 				watch.unobserve(entry.target);
 				const pieces = waiting.get(entry.target) || [];
-				/* Grows wait for the page to settle, so they never stall mid-move. */
+
 				(window.Basalt.settled || Promise.resolve()).then(() => {
 					for (const el of pieces) grow(el);
 				});
@@ -6947,7 +5884,6 @@
 		);
 	}
 
-	/* Reads every bar first and writes after, so a scan costs one layout. */
 	function scan() {
 		const found = [];
 		for (const el of document.querySelectorAll(
@@ -6964,7 +5900,7 @@
 			if (wave) {
 				const [pieces, axis] = wave;
 				for (const piece of pieces) seen.add(piece);
-				/* However many pieces, the wave takes about a second end to end. */
+
 				const step = `${Math.min(axis === 'pop' ? 45 : 30, Math.round(1100 / pieces.length))}ms`;
 				pieces.forEach((piece, i) => {
 					piece.dataset.basaltGrow = axis;
@@ -6979,7 +5915,7 @@
 			const axis = shape(el);
 			if (axis) found.push([el, axis]);
 		}
-		/* Bars in the same track group follow one another, 40ms apart. */
+
 		const order = new Map();
 		for (const [el, axis] of found) {
 			const group = el.parentElement.parentElement;
@@ -6997,8 +5933,6 @@
 		}
 	}
 
-	/* Page scripts draw their bars as the document finishes parsing, so the
-	   scan waits a frame, then keeps looking for a moment for late ones. */
 	document.addEventListener('DOMContentLoaded', () => {
 		requestAnimationFrame(scan);
 		let timer = 0;
@@ -7015,13 +5949,6 @@
 	});
 })();
 
-/*
-   Back links
-   [data-basalt-back] on a link works like the browser's back button when
-   the visitor came from another page of this site, so they land exactly
-   where they were (same list, same filters, same scroll). Opened from a
-   bookmark or a new tab, the link's own href takes them to the list.
-    */
 document.addEventListener('click', (e) => {
 	const link = e.target.closest && e.target.closest('a[data-basalt-back]');
 	if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -7037,9 +5964,6 @@ document.addEventListener('click', (e) => {
 	}
 });
 
-/* Lists are drawn by script after the page loads, so the browser's own
-   scroll restore on Back can land short. Remember where the page was and
-   put it back once the page has been drawn. */
 (() => {
 	'use strict';
 	const key = `basalt-scroll:${location.pathname}${location.search}`;
@@ -7047,7 +5971,7 @@ document.addEventListener('click', (e) => {
 		try {
 			sessionStorage.setItem(key, String(Math.round(window.scrollY)));
 		} catch {
-			/* storage blocked */
+
 		}
 	});
 	const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -7071,11 +5995,6 @@ document.addEventListener('click', (e) => {
 	});
 })();
 
-/* 
-   Full screen
-   The top-bar button puts the whole page full screen and back; Esc
-   works too. Browsers without the Fullscreen API never show it.
-    */
 (() => {
 	'use strict';
 	const btns = document.querySelectorAll('[data-basalt-fullscreen]');
@@ -7113,12 +6032,6 @@ document.addEventListener('click', (e) => {
 	sync();
 })();
 
-/**
- * The keyboard shortcuts sheet, opened from "Shortcuts" in the account menu
- * ([data-basalt-shortcuts]). It lists the keys that work on every page, then
- * the letter shortcuts this page binds with data-basalt-shortcut, read from
- * the buttons themselves. The dialog is built the first time it opens.
- */
 (() => {
 	'use strict';
 
@@ -7138,7 +6051,6 @@ document.addEventListener('click', (e) => {
 		return list.map((key) => `<kbd>${asText(key)}</kbd>`).join(' ');
 	}
 
-	/* The words are text, not markup: a button named "Save <draft>" must read as written. */
 	function asText(text) {
 		return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
@@ -7147,19 +6059,17 @@ document.addEventListener('click', (e) => {
 		return list.map(([combo, what]) => `<div><dt>${keys(combo)}</dt><dd>${asText(what)}</dd></div>`).join('');
 	}
 
-	/** A button's words without its key cap or anything hidden from screen readers ("New order", not "New orderN"). */
 	function shownText(el) {
 		const copy = el.cloneNode(true);
 		for (const part of copy.querySelectorAll('kbd, [aria-hidden="true"]')) part.remove();
 		return copy.textContent;
 	}
 
-	/** This page's letter shortcuts, named after the button they press. */
 	function pageKeys() {
 		const seen = new Set();
 		const found = [];
 		for (const el of document.querySelectorAll('[data-basalt-shortcut]')) {
-			/* A disabled button (itself or by its fieldset) cannot be pressed, so it must not hold its letter's place either. */
+
 			if (el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true') continue;
 			const letter = el.getAttribute('data-basalt-shortcut').toUpperCase();
 			const name = (el.getAttribute('aria-label') || shownText(el)).replace(/\s+/g, ' ').trim();
@@ -7180,17 +6090,8 @@ document.addEventListener('click', (e) => {
 		document.body.append(dialog);
 	}
 
-	/* Where the focus goes when the sheet closes. Opened from a menu item, that
-	   item is gone by then (its menu closed), so the focus goes to the menu's
-	   own button instead of falling to the page. */
 	let returnTo = null;
 
-	/**
-	 * Opens the sheet with this page's own shortcuts, and remembers where the
-	 * focus goes back when it closes.
-	 *
-	 * @param {HTMLElement} opener  the [data-basalt-shortcuts] control that was clicked
-	 */
 	function open(opener) {
 		if (!dialog) {
 			build();

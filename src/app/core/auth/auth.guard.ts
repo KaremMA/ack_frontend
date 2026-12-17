@@ -15,16 +15,13 @@ function hasAdminSession(): boolean {
   );
 }
 
-/** Requires an authenticated ADMIN session. */
 export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
   return hasAdminSession() ? true : router.createUrlTree(['/auth/login']);
 };
 
-/** Alias for admin-only route protection. */
 export const adminGuard: CanActivateFn = authGuard;
 
-/** Blocks auth pages when an admin session already exists. */
 export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return hasAdminSession() ? router.createUrlTree(['/']) : true;

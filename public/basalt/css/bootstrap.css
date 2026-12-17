@@ -1,36 +1,5 @@
 @charset "UTF-8";
-/*
- * Bootstrap 5.3.8, built from its own Sass with the Basalt palette fed in.
- * Compiles to assets/basalt/css/bootstrap.css, which every page loads before
- * basalt.css. Bootstrap's files in assets/vendor/bootstrap/scss stay as
- * shipped; everything Basalt changes is set here, before or between them.
- *
- * Bootstrap's color utilities are built from rgb triples
- * (rgba(var(--bs-primary-rgb), ...)) that cannot be read from a palette
- * token, so the color maps below hand the utility API the tokens
- * themselves. Every palette, surface and dark-mode switch then reaches
- * .text-*, .bg-* and .border-* without any rule written over them.
- */
-/* Bootstrap's license banner, kept at the top of the built file. */
-/*!
- * Bootstrap  v5.3.8 (https://getbootstrap.com/)
- * Copyright 2011-2025 The Bootstrap Authors
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
- */
-/* A palette token pulled toward the text color: colored text keeps 4.5:1
-   against the page this way. */
-/* Bootstrap color name and the palette token behind it. */
-/* Stock values for the names Basalt leaves alone. */
-/* Text and link colors sit closer to the copy than the raw token. */
-/* Text and link colors sit closer to the copy than the raw token. */
-/* Text and link colors sit closer to the copy than the raw token. */
-/* Text and link colors sit closer to the copy than the raw token. */
-/* Text and link colors sit closer to the copy than the raw token. */
-/* Muted text: Bootstrap's own sits a shade deeper than --basalt-copy-muted,
-   which falls just short of 4.5:1 in the light Verdant, Mono and Pastel Pop
-   palettes, so both names read the mix instead. */
-/* Widths in whole percents (w-0 to w-100) next to Bootstrap's w-25 to
-   w-100, so a bar drawn in markup is sized by class. */
+
 :root,
 [data-bs-theme="light"] {
 	--bs-blue: #0d6efd;
@@ -605,14 +574,6 @@ legend + * {
 	filter: grayscale(1);
 }
 
-/* rtl:raw:
-[type="tel"],
-[type="url"],
-[type="email"],
-[type="number"] {
-  direction: ltr;
-}
-*/
 ::-webkit-search-decoration {
 	-webkit-appearance: none;
 }
@@ -4811,7 +4772,7 @@ fieldset:disabled .btn {
 	float: left;
 	padding-right: var(--bs-breadcrumb-item-padding-x);
 	color: var(--bs-breadcrumb-divider-color);
-	content: var(--bs-breadcrumb-divider, "/") /* rtl: var(--bs-breadcrumb-divider, "/") */;
+	content: var(--bs-breadcrumb-divider, "/") ;
 }
 .breadcrumb-item.active {
 	color: var(--bs-breadcrumb-item-active-color);
@@ -5925,7 +5886,6 @@ fieldset:disabled .btn {
 	border-top-color: var(--bs-tooltip-bg);
 }
 
-/* rtl:begin:ignore */
 .bs-tooltip-end .tooltip-arrow,
 .bs-tooltip-auto[data-popper-placement^="right"] .tooltip-arrow {
 	left: calc(-1 * var(--bs-tooltip-arrow-height));
@@ -5940,7 +5900,6 @@ fieldset:disabled .btn {
 	border-right-color: var(--bs-tooltip-bg);
 }
 
-/* rtl:end:ignore */
 .bs-tooltip-bottom .tooltip-arrow,
 .bs-tooltip-auto[data-popper-placement^="bottom"] .tooltip-arrow {
 	top: calc(-1 * var(--bs-tooltip-arrow-height));
@@ -5952,7 +5911,6 @@ fieldset:disabled .btn {
 	border-bottom-color: var(--bs-tooltip-bg);
 }
 
-/* rtl:begin:ignore */
 .bs-tooltip-start .tooltip-arrow,
 .bs-tooltip-auto[data-popper-placement^="left"] .tooltip-arrow {
 	right: calc(-1 * var(--bs-tooltip-arrow-height));
@@ -5967,7 +5925,6 @@ fieldset:disabled .btn {
 	border-left-color: var(--bs-tooltip-bg);
 }
 
-/* rtl:end:ignore */
 .tooltip-inner {
 	max-width: var(--bs-tooltip-max-width);
 	padding: var(--bs-tooltip-padding-y) var(--bs-tooltip-padding-x);
@@ -6058,7 +6015,6 @@ fieldset:disabled .btn {
 	border-top-color: var(--bs-popover-bg);
 }
 
-/* rtl:begin:ignore */
 .bs-popover-end > .popover-arrow,
 .bs-popover-auto[data-popper-placement^="right"] > .popover-arrow {
 	left: calc(-1 * (var(--bs-popover-arrow-height)) - var(--bs-popover-border-width));
@@ -6083,7 +6039,6 @@ fieldset:disabled .btn {
 	border-right-color: var(--bs-popover-bg);
 }
 
-/* rtl:end:ignore */
 .bs-popover-bottom > .popover-arrow,
 .bs-popover-auto[data-popper-placement^="bottom"] > .popover-arrow {
 	top: calc(-1 * (var(--bs-popover-arrow-height)) - var(--bs-popover-border-width));
@@ -6116,7 +6071,6 @@ fieldset:disabled .btn {
 	border-bottom: var(--bs-popover-border-width) solid var(--bs-popover-header-bg);
 }
 
-/* rtl:begin:ignore */
 .bs-popover-start > .popover-arrow,
 .bs-popover-auto[data-popper-placement^="left"] > .popover-arrow {
 	right: calc(-1 * (var(--bs-popover-arrow-height)) - var(--bs-popover-border-width));
@@ -6141,7 +6095,6 @@ fieldset:disabled .btn {
 	border-left-color: var(--bs-popover-bg);
 }
 
-/* rtl:end:ignore */
 .popover-header {
 	padding: var(--bs-popover-header-padding-y) var(--bs-popover-header-padding-x);
 	margin-bottom: 0;
@@ -6290,12 +6243,12 @@ fieldset:disabled .btn {
 
 .carousel-control-prev-icon {
 	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0'/%3e%3c/svg%3e")
-		/*rtl:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708'/%3e%3c/svg%3e")*/;
+		;
 }
 
 .carousel-control-next-icon {
 	background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708'/%3e%3c/svg%3e")
-		/*rtl:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0'/%3e%3c/svg%3e")*/;
+		;
 }
 
 .carousel-indicators {
@@ -6381,7 +6334,7 @@ fieldset:disabled .btn {
 
 @keyframes spinner-border {
 	to {
-		transform: rotate(360deg) /* rtl:ignore */;
+		transform: rotate(360deg) ;
 	}
 }
 .spinner-border {
@@ -7001,8 +6954,7 @@ fieldset:disabled .btn {
 		mask-position: -200% 0%;
 	}
 }
-/* Bootstrap's helpers, except the two color ones, which Basalt writes
-   below with palette tokens. */
+
 .clearfix::after {
 	display: block;
 	clear: both;
@@ -7221,8 +7173,6 @@ fieldset:disabled .btn {
 	opacity: 0.25;
 }
 
-/* A fill with readable text on it. The primary pairs with --basalt-on-hue,
-   the ink each palette sets for it; the rest keep Bootstrap's contrast. */
 .text-bg-primary {
 	color: var(--basalt-on-hue);
 	background-color: var(--basalt-hue);
@@ -7248,9 +7198,6 @@ fieldset:disabled .btn {
 	background-color: var(--basalt-flare);
 }
 
-/* The neutral badges, filled from the palette's own grays so each stays
-   readable in light and dark mode: secondary a mid gray, light a pale
-   wash with dark text, dark the copy color with light text. */
 .text-bg-secondary {
 	color: var(--basalt-plane);
 	background-color: var(--basalt-copy-muted);
@@ -7266,16 +7213,11 @@ fieldset:disabled .btn {
 	background-color: var(--basalt-copy);
 }
 
-/* White text on the primary fill would vanish once the fill turns pale in
-   dark mode, so inside it .text-white takes --basalt-on-hue, the ink the
-   palette pairs with the fill. */
 .bg-primary,
 .text-bg-primary {
 	--basalt-white-ink: var(--basalt-on-hue);
 }
 
-/* Colored links lean toward the copy like colored text, and darken toward
-   it on hover. */
 .link-primary {
 	color: color-mix(in srgb, var(--basalt-hue) 72%, var(--basalt-copy));
 	text-decoration-color: color-mix(in srgb, var(--basalt-hue) 72%, var(--basalt-copy));
@@ -9004,13 +8946,11 @@ fieldset:disabled .btn {
 	white-space: nowrap !important;
 }
 
-/* rtl:begin:remove */
 .text-break {
 	word-wrap: break-word !important;
 	word-break: break-word !important;
 }
 
-/* rtl:end:remove */
 .text-primary {
 	--bs-text-opacity: 1;
 	color: color-mix(in srgb, var(--basalt-hue) 72%, var(--basalt-copy)) !important;

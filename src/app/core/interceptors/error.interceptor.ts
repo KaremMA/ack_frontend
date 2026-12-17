@@ -12,7 +12,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse) {
         const appError = errors.fromHttpError(error);
-        // 401 handled by auth interceptor for session refresh/redirect.
+
         const silent = skipToast || error.status === 401;
         errors.notify(appError, { silent });
       }
