@@ -1,0 +1,23 @@
+$bp-sm: 36rem;
+$bp-md: 48rem;
+$bp-lg: 64rem;
+$bp-xl: 80rem;
+
+:root {
+  --bp-sm: #{$bp-sm};
+  --bp-md: #{$bp-md};
+  --bp-lg: #{$bp-lg};
+  --bp-xl: #{$bp-xl};
+}
+
+@mixin respond-up($min) {
+  @media (min-width: $min) {
+    @content;
+  }
+}
+
+@mixin respond-down($max) {
+  @media (max-width: $max) {
+    @content;
+  }
+}

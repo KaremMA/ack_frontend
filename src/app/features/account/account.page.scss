@@ -1,0 +1,12 @@
+.account {
+  max-width: 40rem;
+}
+
+.account__card {
+  padding: var(--space-6);
+
+  p {
+    margin: 0;
+    color: var(--color-text);
+  }
+}

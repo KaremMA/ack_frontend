@@ -1,0 +1,17 @@
+<section class="account stack">
+  <h1>حساب الإدارة</h1>
+  <p>بيانات الحساب الإداري الحالي.</p>
+
+  @if (loading()) {
+    <p>جاري تحميل البيانات...</p>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+  } @else if (profile(); as user) {
+    <div class="account__card app-surface stack">
+      <p><strong>المعرّف:</strong> {{ user.id }}</p>
+      <p><strong>اسم المستخدم:</strong> {{ user.username }}</p>
+      <p><strong>الدور:</strong> {{ user.role === 'ADMIN' ? 'مدير' : 'عميل' }}</p>
+      <p><strong>الحالة:</strong> {{ user.isActive ? 'نشط' : 'غير نشط' }}</p>
+    </div>
+  }
+</section>

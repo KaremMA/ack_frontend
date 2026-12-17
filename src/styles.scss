@@ -1,1 +1,103 @@
-/* You can add global styles to this file, and also import other style files */
+@use 'styles/fonts';
+@use 'styles/tokens';
+@use 'styles/themes';
+@use 'styles/typography';
+@use 'styles/breakpoints';
+@use 'styles/rtl-ltr';
+@use 'styles/signin';
+@use 'styles/basalt-shell';
+
+@import 'primeicons/primeicons.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.app-surface {
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-600);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  &:hover {
+    background: var(--color-brand-700);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--color-brand-700);
+    border-color: var(--color-border);
+
+    &:hover {
+      background: var(--color-bg-muted);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.app-input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+
+  &:focus {
+    outline: 2px solid color-mix(in srgb, var(--color-brand-400) 70%, white);
+    outline-offset: 1px;
+  }
+}
+
+.app-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 500;
+  color: var(--color-text);
+}

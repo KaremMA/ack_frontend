@@ -1,0 +1,20 @@
+:root {
+  --color-bg: #f8f6fc;
+  --color-bg-elevated: #ffffff;
+  --color-bg-muted: #f1ecf9;
+  --color-border: #e2d8f2;
+  --color-text: #2a1845;
+  --color-text-muted: #6b5b82;
+  --color-overlay: rgb(42 24 69 / 45%);
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgb(142 62 233 / 14%), transparent 55%),
+    radial-gradient(900px 420px at -10% 0%, rgb(155 84 236 / 12%), transparent 50%),
+    var(--color-bg);
+  color: var(--color-text);
+}

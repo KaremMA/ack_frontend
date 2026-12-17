@@ -1,0 +1,77 @@
+<div class="signin-page">
+  <main class="signin-main">
+    <div class="signin-brand-block">
+      <img
+        class="signin-logo"
+        src="/assets/images/full_logo.png"
+        alt="عنك"
+        width="280"
+        height="280"
+      />
+
+      <section class="signin-intro" aria-label="ترحيب">
+        <h1 class="signin-title">أهلاً بك في بوابة الإدارة</h1>
+        <p class="signin-desc">
+          سجّل دخولك لإدارة المنصة ومتابعة العمليات من مكان واحد.
+        </p>
+      </section>
+    </div>
+
+    <form class="signin-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="signin-field" [class.is-invalid]="form.controls.username.touched && form.controls.username.invalid">
+        <div class="signin-box">
+          <label for="login-username">اسم المستخدم</label>
+          <input
+            id="login-username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="admin"
+          />
+        </div>
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <div class="field-error">أدخل اسم مستخدم صالحاً (3 أحرف على الأقل).</div>
+        }
+      </div>
+
+      <div class="signin-field" [class.is-invalid]="form.controls.password.touched && form.controls.password.invalid">
+        <div class="signin-box">
+          <label for="login-password">كلمة المرور</label>
+          <input
+            id="login-password"
+            [type]="passwordInputType()"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+          />
+          <button
+            type="button"
+            class="signin-toggle-pw"
+            [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+            (click)="togglePassword()"
+          >
+            <i class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()"></i>
+          </button>
+        </div>
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <div class="field-error">كلمة المرور يجب ألا تقل عن 8 أحرف.</div>
+        }
+      </div>
+
+      @if (formError(); as message) {
+        <div class="signin-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ message }}</span>
+        </div>
+      }
+
+      <button class="signin-btn" type="submit" [disabled]="submitting()">
+        <span>{{ submitting() ? 'جاري التحقق...' : 'دخول' }}</span>
+      </button>
+
+      <p class="signin-hint">هذه البوابة مخصصة للحسابات الإدارية فقط.</p>
+    </form>
+  </main>
+
+  <footer class="signin-foot">إدارة منصة الهدايا</footer>
+</div>

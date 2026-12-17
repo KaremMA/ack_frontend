@@ -1,0 +1,258 @@
+<div class="container-fluid px-3 px-lg-4 py-4 tools-page">
+  <header class="basalt-hero mb-4">
+    <div class="basalt-hero-body">
+      <span aria-hidden="true" class="basalt-hero-icon"><i class="bi bi-tools"></i></span>
+      <h1 class="basalt-hero-title">أدوات</h1>
+      <p class="basalt-hero-desc">متحكمات النظام والجدول كما ستُستخدم في التصميم.</p>
+    </div>
+  </header>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">الأزرار</h2>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-primary">حفظ</button>
+        <button type="button" class="btn btn-secondary">نسخ</button>
+        <button type="button" class="btn btn-success">تأكيد</button>
+        <button type="button" class="btn btn-danger">حذف</button>
+        <button type="button" class="btn btn-warning">تعليق</button>
+        <button type="button" class="btn btn-info">تفاصيل</button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-outline-primary">حفظ</button>
+        <button type="button" class="btn btn-outline-secondary">نسخ</button>
+        <button type="button" class="btn btn-outline-success">تأكيد</button>
+        <button type="button" class="btn btn-outline-danger">حذف</button>
+        <button type="button" class="btn btn-outline-primary" disabled>معطّل</button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-primary">
+          <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة
+        </button>
+        <button type="button" class="btn btn-outline-secondary">
+          <i aria-hidden="true" class="bi bi-funnel"></i>تصفية
+        </button>
+        <button type="button" class="btn btn-outline-secondary">
+          التالي<i aria-hidden="true" class="bi bi-arrow-left"></i>
+        </button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-outline-secondary btn-square" aria-label="تعديل">
+          <i aria-hidden="true" class="bi bi-pencil"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-square" aria-label="طباعة">
+          <i aria-hidden="true" class="bi bi-printer"></i>
+        </button>
+        <button type="button" class="btn btn-primary btn-square rounded-circle" aria-label="إضافة">
+          <i aria-hidden="true" class="bi bi-plus-lg"></i>
+        </button>
+        <button type="button" class="btn btn-icon" aria-label="المزيد">
+          <i aria-hidden="true" class="bi bi-three-dots"></i>
+        </button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-link">عرض الكل</button>
+        <button type="button" class="btn btn-link">
+          سجل الطلبات<i aria-hidden="true" class="bi bi-arrow-left"></i>
+        </button>
+        <button type="button" class="btn btn-link btn-sm">إعادة الإرسال</button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-soft-primary">حفظ</button>
+        <button type="button" class="btn btn-soft-secondary">نسخ</button>
+        <button type="button" class="btn btn-soft-success">تأكيد</button>
+        <button type="button" class="btn btn-soft-danger">حذف</button>
+      </div>
+      <div class="tools-cluster">
+        <button type="button" class="btn btn-primary btn-sm">صغير</button>
+        <button type="button" class="btn btn-primary">عادي</button>
+        <button type="button" class="btn btn-primary btn-lg">كبير</button>
+        <button type="button" class="btn btn-primary" disabled>معطّل</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">الحقول</h2>
+      <div class="tools-fields">
+        <div>
+          <label class="form-label" for="tool-text">الاسم</label>
+          <input id="tool-text" class="form-control" type="text" placeholder="اسم المنتج" autocomplete="off" />
+          <div class="form-text">نص مساعد تحت الحقل.</div>
+        </div>
+        <div>
+          <label class="form-label" for="tool-password">كلمة المرور</label>
+          <input id="tool-password" class="form-control" type="password" value="password" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="tool-email">البريد</label>
+          <input id="tool-email" class="form-control" type="email" placeholder="name@example.com" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="tool-number">الكمية</label>
+          <input id="tool-number" class="form-control" type="number" value="3" min="0" />
+        </div>
+        <div>
+          <label class="form-label" for="tool-readonly">للقراءة فقط</label>
+          <input id="tool-readonly" class="form-control" type="text" value="طلب رقم 31488" readonly />
+        </div>
+        <div>
+          <label class="form-label" for="tool-disabled">معطّل</label>
+          <input id="tool-disabled" class="form-control" type="text" value="غير متاح" disabled />
+        </div>
+        <div>
+          <label class="form-label" for="tool-valid">صحيح</label>
+          <input id="tool-valid" class="form-control is-valid" type="text" value="قيمة مقبولة" />
+          <div class="valid-feedback">القيمة مقبولة.</div>
+        </div>
+        <div>
+          <label class="form-label" for="tool-invalid">غير صحيح</label>
+          <input id="tool-invalid" class="form-control is-invalid" type="text" value="" />
+          <div class="invalid-feedback">أدخل قيمة صحيحة.</div>
+        </div>
+        <div>
+          <label class="form-label" for="tool-date">التاريخ</label>
+          <input id="tool-date" class="form-control" type="date" dir="ltr" value="2026-12-17" />
+        </div>
+        <div>
+          <label class="form-label" for="tool-time">الوقت</label>
+          <input id="tool-time" class="form-control" type="time" dir="ltr" value="09:30" />
+        </div>
+        <div class="tools-fields-wide">
+          <label class="form-label" for="tool-notes">ملاحظات</label>
+          <textarea id="tool-notes" class="form-control" rows="3" placeholder="اكتب ملاحظة"></textarea>
+        </div>
+        <div class="tools-fields-wide">
+          <label class="form-label" for="tool-price">السعر</label>
+          <div class="input-group" dir="ltr">
+            <span class="input-group-text">د.ل</span>
+            <input id="tool-price" class="form-control" type="text" value="120.00" inputmode="decimal" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">القوائم</h2>
+      <div class="tools-fields">
+        <div>
+          <label class="form-label" for="tool-select">التصنيف</label>
+          <select id="tool-select" class="form-select">
+            <option>تغليف</option>
+            <option>ديكور</option>
+            <option>قرطاسية</option>
+            <option>زهور</option>
+          </select>
+        </div>
+        <div>
+          <span class="form-label d-block">قائمة منسدلة</span>
+          <div class="dropdown">
+            <button
+              type="button"
+              class="btn btn-outline-secondary dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i aria-hidden="true" class="bi bi-three-dots"></i>إجراءات المنتج
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <button type="button" class="dropdown-item">
+                  <i aria-hidden="true" class="bi bi-eye"></i>عرض
+                </button>
+              </li>
+              <li>
+                <button type="button" class="dropdown-item">
+                  <i aria-hidden="true" class="bi bi-pencil"></i>تعديل
+                </button>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button type="button" class="dropdown-item text-danger">
+                  <i aria-hidden="true" class="bi bi-trash"></i>حذف
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">الاختيار</h2>
+      <div class="tools-fields">
+        <div>
+          <span class="form-label d-block">مربعات الاختيار</span>
+          <div class="form-check">
+            <input id="tool-check-a" class="form-check-input" type="checkbox" checked />
+            <label class="form-check-label" for="tool-check-a">تغليف هدية</label>
+          </div>
+          <div class="form-check">
+            <input id="tool-check-b" class="form-check-input" type="checkbox" />
+            <label class="form-check-label" for="tool-check-b">بطاقة إهداء</label>
+          </div>
+          <div class="form-check">
+            <input id="tool-check-c" class="form-check-input" type="checkbox" disabled />
+            <label class="form-check-label" for="tool-check-c">غير متاح</label>
+          </div>
+        </div>
+        <div>
+          <span class="form-label d-block">أزرار الاختيار</span>
+          <div class="form-check">
+            <input id="tool-radio-a" class="form-check-input" type="radio" name="tool-delivery" checked />
+            <label class="form-check-label" for="tool-radio-a">استلام من المحل</label>
+          </div>
+          <div class="form-check">
+            <input id="tool-radio-b" class="form-check-input" type="radio" name="tool-delivery" />
+            <label class="form-check-label" for="tool-radio-b">توصيل</label>
+          </div>
+        </div>
+        <div>
+          <span class="form-label d-block">مفاتيح التبديل</span>
+          <div class="form-check form-switch">
+            <input id="tool-switch-a" class="form-check-input" type="checkbox" role="switch" checked />
+            <label class="form-check-label" for="tool-switch-a">ظاهر في المتجر</label>
+          </div>
+          <div class="form-check form-switch">
+            <input id="tool-switch-b" class="form-check-input" type="checkbox" role="switch" />
+            <label class="form-check-label" for="tool-switch-b">نفدت الكمية</label>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="tool-range">نطاق السعر</label>
+          <input id="tool-range" class="form-range" type="range" min="0" max="500" value="180" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">الشارات</h2>
+      <div class="tools-cluster">
+        <span class="badge text-bg-success">متاح</span>
+        <span class="badge text-bg-warning">منخفض</span>
+        <span class="badge text-bg-danger">نافد</span>
+        <span class="badge text-bg-primary">جديد</span>
+        <span class="badge text-bg-secondary">مسودة</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card basalt-box tools-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">الجدول</h2>
+      <ag-grid-angular
+        class="tools-grid"
+        [gridOptions]="gridOptions"
+        [columnDefs]="columnDefs"
+        [rowData]="rowData"
+      />
+    </div>
+  </section>
+</div>

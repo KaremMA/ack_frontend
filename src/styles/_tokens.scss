@@ -1,0 +1,53 @@
+:root {
+  /* Brand — primary #8e3ee9 */
+  --color-brand-50: #f7f1fe;
+  --color-brand-100: #eee3fd;
+  --color-brand-200: #dcc7fb;
+  --color-brand-300: #c49ef6;
+  --color-brand-400: #ab6ef1;
+  --color-brand-500: #9b54ec;
+  --color-brand-600: #8e3ee9;
+  --color-brand-700: #7528cc;
+  --color-brand-800: #5e20a3;
+  --color-brand-900: #48197c;
+
+  --color-accent-400: #c4a0f5;
+  --color-accent-500: #a56ef0;
+  --color-accent-600: #8e3ee9;
+
+  --color-success: #2f9e6d;
+  --color-warning: #c9922a;
+  --color-danger: #c4474a;
+  --color-info: #3a7ca5;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Radii & elevation */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-sm: 0 1px 2px rgb(142 62 233 / 8%);
+  --shadow-md: 0 6px 20px rgb(142 62 233 / 12%);
+  --shadow-lg: 0 16px 40px rgb(142 62 233 / 16%);
+
+  /* Layout */
+  --container-max: 72rem;
+  --header-height: 4rem;
+  --font-sans: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+  --line-height-body: 1.65;
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}

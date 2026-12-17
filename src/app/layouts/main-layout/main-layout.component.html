@@ -1,0 +1,196 @@
+<a
+  href="#basalt-stage"
+  class="visually-hidden-focusable position-absolute top-0 start-0 p-2 bg-primary text-white"
+  >تخطي إلى المحتوى</a
+>
+
+<aside id="basalt-mainmenu" aria-label="القائمة الجانبية" class="basalt-mainmenu">
+  <div class="basalt-mainmenu-top">
+    <a aria-label="الانتقال إلى الرئيسية" routerLink="/" class="basalt-logo">
+      <img
+        class="basalt-logo-image"
+        src="/assets/images/small_logo.png"
+        alt="شعار النظام"
+        width="44"
+        height="44"
+      />
+      <span class="basalt-logo-word" dir="ltr">onYourBehalf</span>
+    </a>
+    <button
+      data-basalt-menu-narrow
+      aria-label="طي القائمة"
+      aria-controls="basalt-mainmenu"
+      aria-expanded="true"
+      type="button"
+      class="basalt-mainmenu-shrink"
+    >
+      <i aria-hidden="true" class="basalt-mainmenu-shrink-wide bi bi-layout-sidebar-inset"></i>
+      <i aria-hidden="true" class="basalt-mainmenu-shrink-narrow bi bi-layout-sidebar-inset-reverse"></i>
+    </button>
+    <button
+      data-basalt-chrome="menu-close"
+      aria-label="إغلاق القائمة"
+      type="button"
+      class="btn btn-sm btn-icon basalt-mainmenu-shut d-lg-none"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div role="search" aria-label="بحث في القائمة" class="basalt-mainmenu-find">
+    <label for="basalt-menu-search" class="visually-hidden">انتقل إلى صفحة</label>
+    <i aria-hidden="true" class="bi bi-search"></i>
+    <input
+      data-basalt-menu-search
+      id="basalt-menu-search"
+      type="search"
+      placeholder="انتقل إلى صفحة"
+      autocomplete="off"
+      class="basalt-mainmenu-find-field"
+      spellcheck="false"
+    />
+    <button data-basalt-menu-clear aria-label="مسح البحث" type="button" class="basalt-mainmenu-find-reset" hidden>
+      <i aria-hidden="true" class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav aria-label="الصفحات" class="basalt-mainmenu-scroll">
+    <p data-basalt-menu-empty class="basalt-mainmenu-nomatch" hidden></p>
+    <ul class="basalt-menu-links">
+      <li>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="basalt-menu-entry"
+        >
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-house"></i>
+          <span class="basalt-menu-label">الرئيسية</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/products" routerLinkActive="active" class="basalt-menu-entry">
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-box-seam"></i>
+          <span class="basalt-menu-label">المنتجات</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/stores" routerLinkActive="active" class="basalt-menu-entry">
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-shop"></i>
+          <span class="basalt-menu-label">المحلات التجارية</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/orders" routerLinkActive="active" class="basalt-menu-entry">
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-bag-check"></i>
+          <span class="basalt-menu-label">الطلبيات</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/users" routerLinkActive="active" class="basalt-menu-entry">
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-people"></i>
+          <span class="basalt-menu-label">المستخدمين</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/tools" routerLinkActive="active" class="basalt-menu-entry">
+          <i aria-hidden="true" class="basalt-menu-glyph bi bi-tools"></i>
+          <span class="basalt-menu-label">أدوات</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+</aside>
+
+<div data-basalt-chrome="menu-close" aria-hidden="true" class="basalt-dim"></div>
+
+<div class="basalt-frame">
+  <header class="basalt-topbar">
+    <div class="basalt-topbar-start">
+      <button
+        data-basalt-chrome="menu-open"
+        aria-label="فتح القائمة"
+        aria-controls="basalt-mainmenu"
+        aria-expanded="false"
+        type="button"
+        class="btn btn-icon basalt-topbar-menubtn d-lg-none"
+      >
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+
+    <div class="basalt-topbar-end">
+      <button
+        data-basalt-fullscreen
+        aria-pressed="false"
+        aria-label="ملء الشاشة"
+        type="button"
+        class="btn btn-icon basalt-fullscreen"
+      >
+        <i aria-hidden="true" class="bi bi-arrows-fullscreen basalt-fullscreen-enter"></i>
+        <i aria-hidden="true" class="bi bi-fullscreen-exit basalt-fullscreen-exit"></i>
+      </button>
+      <div class="dropdown">
+        <button
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="عرض الإشعارات"
+          type="button"
+          class="btn btn-icon"
+        >
+          <i class="bi bi-bell"></i>
+          <span data-basalt-dot="notifications" class="basalt-pip bg-danger" hidden></span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end basalt-tray">
+          <div class="basalt-tray-top">
+            <p class="h6 mb-0">الإشعارات</p>
+          </div>
+          <ul data-basalt-feed="notifications" class="basalt-tray-rows"></ul>
+          <div class="basalt-tray-end"><span>لا توجد إشعارات</span></div>
+        </div>
+      </div>
+
+      <div class="dropdown basalt-topbar-account">
+        <button
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="قائمة الحساب"
+          type="button"
+          class="btn basalt-me"
+        >
+          <span class="basalt-avatar basalt-avatar-sm bg-primary-subtle text-primary fw-semibold">{{
+            accountInitials()
+          }}</span>
+          <span class="basalt-me-info d-none d-lg-flex">
+            <span class="basalt-me-name">{{ session.user()?.username }}</span>
+            <span class="basalt-me-job">مدير</span>
+          </span>
+          <i class="bi bi-chevron-down d-none d-lg-inline"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end basalt-tray basalt-tray-account">
+          <li class="basalt-tray-top basalt-tray-me">
+            <span class="basalt-avatar bg-primary-subtle text-primary fw-semibold">{{ accountInitials() }}</span>
+            <div>
+              <p class="mb-0 fw-semibold">{{ session.user()?.username }}</p>
+              <small class="text-body-secondary">مدير</small>
+            </div>
+          </li>
+          <li>
+            <a routerLink="/account" class="dropdown-item"><i class="bi bi-person-badge"></i>الملف الشخصي</a>
+          </li>
+          <li><hr class="dropdown-divider" /></li>
+          <li>
+            <button type="button" class="dropdown-item text-danger" (click)="logout()">
+              <i class="bi bi-door-closed"></i>خروج
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="basalt-stage" tabindex="-1" class="basalt-stage">
+    <router-outlet />
+  </main>
+</div>

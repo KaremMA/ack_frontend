@@ -1,0 +1,14 @@
+.not-found {
+  min-height: 60vh;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: var(--space-16);
+}
+
+.not-found__code {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: var(--color-brand-500);
+  line-height: 1;
+}
