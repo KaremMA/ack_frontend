@@ -808,7 +808,7 @@
 		const base = `basalt-select-${n}`;
 		const multi = sel.multiple;
 		const mode = (sel.getAttribute('data-basalt-select') || '').split(/\s+/);
-		const searchable = mode.includes('search');
+		const searchable = mode.includes('search') || sel.classList.contains('form-select');
 		const bare = !sel.classList.contains('form-select');
 
 		for (const sib of [sel.previousElementSibling, sel.nextElementSibling]) {
@@ -833,7 +833,7 @@
 
 		const pop = Popup(btn, {
 			id: base,
-			search: searchable ? sel.getAttribute('data-search-placeholder') || 'Search' : '',
+			search: searchable ? sel.getAttribute('data-search-placeholder') || 'بحث' : '',
 		});
 		const search = pop.input;
 		let rows = [];
@@ -969,10 +969,10 @@
 			const none = !rows.length;
 			pop.empty.hidden = !none;
 			pop.empty.innerHTML = none
-				? `<i class="bi bi-search" aria-hidden="true"></i> No matches${q ? ` for “${htmlSafe(q.trim())}”` : ''}`
+				? `<i class="bi bi-search" aria-hidden="true"></i> لا توجد نتائج${q ? ` لـ «${htmlSafe(q.trim())}»` : ''}`
 				: '';
 			if (search) {
-				say(none ? 'No matches' : rows.length + (rows.length === 1 ? ' option' : ' options'));
+				say(none ? 'لا توجد نتائج' : `${rows.length} خيار`);
 			}
 		}
 
@@ -1026,7 +1026,7 @@
 				search.setAttribute('aria-controls', pop.list.id);
 				search.setAttribute(
 					'aria-label',
-					`Search ${btn.getAttribute('aria-label') || labelText() || 'options'}`,
+					`بحث في ${btn.getAttribute('aria-label') || labelText() || 'القائمة'}`,
 				);
 				search.focus({ preventScroll: true });
 			}

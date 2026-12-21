@@ -1,0 +1,65 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading [title]="title" [subtitle]="subtitle" icon="bi bi-crop" />
+  <div class="basalt-dialog-body">
+    @if (imageFile()) {
+      <div class="crop-stage">
+        <image-cropper
+          [imageFile]="imageFile()!"
+          [maintainAspectRatio]="true"
+          [aspectRatio]="1"
+          [cropperStaticWidth]="320"
+          [cropperStaticHeight]="320"
+          [hideResizeSquares]="true"
+          [allowMoveImage]="true"
+          [resizeToWidth]="512"
+          [resizeToHeight]="512"
+          [transform]="transform()"
+          [canvasRotation]="rotation()"
+          format="png"
+          output="blob"
+          (imageCropped)="onCropped($event)"
+          (transformChange)="onTransform($event)"
+        />
+      </div>
+      <div class="crop-tools">
+        <label class="form-label" for="crop-zoom">التكبير</label>
+        <div class="crop-zoom">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="zoom(-0.1)" aria-label="تصغير">
+            <i aria-hidden="true" class="bi bi-zoom-out"></i>
+          </button>
+          <input
+            id="crop-zoom"
+            class="form-range"
+            type="range"
+            min="0.2"
+            max="3"
+            step="0.1"
+            [value]="scale()"
+            (input)="onScale($event)"
+          />
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="zoom(0.1)" aria-label="تكبير">
+            <i aria-hidden="true" class="bi bi-zoom-in"></i>
+          </button>
+        </div>
+        <div class="crop-actions">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="rotate()">
+            <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>تدوير
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleFlipH()">
+            <i aria-hidden="true" class="bi bi-arrow-left-right"></i>قلب أفقي
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleFlipV()">
+            <i aria-hidden="true" class="bi bi-arrow-down-up"></i>قلب عمودي
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reset()">
+            <i aria-hidden="true" class="bi bi-arrow-counterclockwise"></i>إعادة ضبط
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">إلغاء</button>
+    <button type="button" class="btn btn-primary" (click)="confirm()">اعتماد القص</button>
+  </footer>
+</div>

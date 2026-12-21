@@ -1,0 +1,112 @@
+<div
+  #panel
+  role="dialog"
+  aria-labelledby="prl-drawer-title"
+  tabindex="-1"
+  class="offcanvas offcanvas-end basalt-drawer basalt-drawer-record prl-drawer"
+  (keydown)="onKeydown($event)"
+  (shown.bs.offcanvas)="onShown()"
+  (hidden.bs.offcanvas)="onHidden()"
+>
+  <div class="offcanvas-header">
+    @if (product(); as item) {
+      <app-product-picture class="prl-pic-lg" [class]="tone(item)" [url]="image(item)" />
+    }
+    <div class="basalt-drawer-heading">
+      <h2 #title id="prl-drawer-title" tabindex="-1" class="offcanvas-title">{{ product()?.name }}</h2>
+      @if (product(); as item) {
+        <p class="basalt-drawer-sub">
+          @if (item.sku) {
+            <bdi class="prl-mono">{{ item.sku }}</bdi> ·
+          }
+          {{ item.category?.name }}
+        </p>
+      }
+    </div>
+    <div class="basalt-drawer-nav">
+      <span class="basalt-drawer-pos">{{ index() + 1 }} من {{ products().length }}</span>
+      <button
+        type="button"
+        class="btn btn-icon"
+        aria-label="المنتج السابق"
+        aria-keyshortcuts="Alt+ArrowUp"
+        [disabled]="products().length < 2"
+        (click)="step(-1)"
+      >
+        <i aria-hidden="true" class="bi bi-chevron-up"></i>
+      </button>
+      <button
+        type="button"
+        class="btn btn-icon"
+        aria-label="المنتج التالي"
+        aria-keyshortcuts="Alt+ArrowDown"
+        [disabled]="products().length < 2"
+        (click)="step(1)"
+      >
+        <i aria-hidden="true" class="bi bi-chevron-down"></i>
+      </button>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="إغلاق"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    <!-- التتبع بالمعرّف يعيد حركة الأقسام عند الانتقال بين المنتجات. -->
+    @for (item of product() ? [product()!] : []; track item.id) {
+      <section class="basalt-drawer-section">
+        <app-product-picture class="prl-d-photo" [class]="tone(item)" [url]="image(item)" [alt]="item.name" />
+      </section>
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">السعر</h3>
+        <p class="prl-d-price"><app-product-price [product]="item" /></p>
+        <p class="prl-d-text">
+          @if (onSale(item)) {
+            يوفر العميل {{ saving(item) }}، بنسبة {{ percent(item) }}%.
+          } @else {
+            لا يوجد تخفيض على هذا المنتج.
+          }
+        </p>
+      </section>
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">البيانات</h3>
+        <dl class="prl-facts">
+          <div class="prl-facts-row"><dt>المحل</dt><dd>{{ item.store?.name ?? 'محل غير متاح' }}</dd></div>
+          <div class="prl-facts-row"><dt>التصنيف</dt><dd>{{ item.category?.name ?? '—' }}</dd></div>
+          <div class="prl-facts-row"><dt>كود الصنف</dt><dd><bdi>{{ item.sku || '—' }}</bdi></dd></div>
+          <div class="prl-facts-row"><dt>وصف مختصر</dt><dd>{{ item.shortDescription || '—' }}</dd></div>
+          <div class="prl-facts-row"><dt>الوصف</dt><dd>{{ item.description || '—' }}</dd></div>
+        </dl>
+      </section>
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">حالة العرض</h3>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge" [class]="item.isActive ? 'text-bg-success' : 'text-bg-secondary'">{{
+            item.isActive ? 'نشط' : 'غير نشط'
+          }}</span>
+          <span class="badge" [class]="item.isAvailable ? 'text-bg-success' : 'text-bg-secondary'">{{
+            item.isAvailable ? 'متوفر' : 'غير متوفر'
+          }}</span>
+          <span class="badge" [class]="item.isFeatured ? 'text-bg-primary' : 'text-bg-secondary'">{{
+            item.isFeatured ? 'منتج مميز' : 'غير مميز'
+          }}</span>
+        </div>
+      </section>
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">معلومات إضافية</h3>
+        <dl class="prl-facts">
+          <div class="prl-facts-row"><dt>تاريخ الإضافة</dt><dd><bdi>{{ item.createdAt | date: 'yyyy/MM/dd' }}</bdi></dd></div>
+          <div class="prl-facts-row"><dt>آخر تعديل</dt><dd><bdi>{{ item.updatedAt | date: 'yyyy/MM/dd HH:mm' }}</bdi></dd></div>
+          <div class="prl-facts-row"><dt>ترتيب العرض</dt><dd>{{ item.sortOrder }}</dd></div>
+        </dl>
+      </section>
+    }
+  </div>
+
+  <div class="basalt-drawer-foot">
+    <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="offcanvas">إغلاق</button>
+    @if (product(); as item) {
+      <button type="button" class="btn btn-primary" (click)="startEdit(item)">
+        <i aria-hidden="true" class="bi bi-pencil"></i>تعديل
+      </button>
+    }
+  </div>
+</div>

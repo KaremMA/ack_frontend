@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 90vh;
+}
+
+.crop-stage {
+  width: 320px;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+:host ::ng-deep .crop-stage .ngx-ic-cropper,
+:host ::ng-deep .crop-stage .ngx-ic-move {
+  pointer-events: none;
+}
+
+:host ::ng-deep .crop-stage .ngx-ic-source-image {
+  cursor: grab;
+}
+
+.crop-tools {
+  margin-top: 1rem;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.crop-zoom .form-range {
+  flex: 1;
+}
+
+.crop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

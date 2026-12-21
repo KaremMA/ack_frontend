@@ -1,0 +1,78 @@
+.basalt-empty-framed .basalt-empty-text {
+  max-width: 34rem;
+  margin: 0;
+  line-height: 1.55;
+  color: var(--basalt-empty-quiet, var(--basalt-copy-muted));
+}
+
+.basalt-empty-framed {
+  position: relative;
+  gap: 0.4rem;
+  padding: 2.5rem 1.5rem;
+  border: 1.5px dashed var(--basalt-edge-strong);
+  border-radius: var(--basalt-radius-2xl);
+  background: var(--basalt-plane);
+}
+
+.basalt-empty-framed .basalt-empty-title {
+  font-size: 1.08rem;
+  font-weight: var(--basalt-weight-bold);
+  line-height: 1.35;
+}
+
+.basalt-empty-framed .basalt-empty-text {
+  font-size: var(--basalt-text-880);
+}
+
+.basalt-empty-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.85rem;
+}
+
+.basalt-empty-drop {
+  transition:
+    border-color 170ms ease,
+    background-color 170ms ease;
+}
+
+.basalt-empty-drop.is-over {
+  border-style: solid;
+  border-color: var(--basalt-hue);
+  background: color-mix(in srgb, var(--basalt-hue-soft) 70%, var(--basalt-plane));
+}
+
+.basalt-empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border-radius: inherit;
+  font-weight: var(--basalt-weight-bold);
+  font-size: var(--basalt-text-1000);
+  color: color-mix(in srgb, var(--basalt-hue) 60%, var(--basalt-copy));
+  background: color-mix(in srgb, var(--basalt-hue-soft) 88%, var(--basalt-plane));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 170ms ease,
+    visibility 170ms;
+}
+
+.basalt-empty-drop.is-over .basalt-empty-overlay {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basalt-empty-drop,
+  .basalt-empty-overlay {
+    transition: none;
+  }
+}

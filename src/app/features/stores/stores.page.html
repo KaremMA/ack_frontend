@@ -1,0 +1,64 @@
+<div class="container-fluid px-3 px-lg-4 py-4 stores-page">
+  <section class="stores-stats" aria-label="إحصائيات المتاجر">
+    <article class="card basalt-trend-card">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">إجمالي المتاجر</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-shop"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().total }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-success">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">النشطة</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().active }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-danger">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">غير النشطة</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-pause-circle"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().inactive }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-info">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">إجمالي الأصناف</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().products }}</p>
+    </article>
+  </section>
+
+  <section class="card basalt-box stores-card">
+    <div class="card-body">
+      <div class="basalt-grid-toolbar">
+        <div class="basalt-grid-toolbar-start">
+          <app-basalt-grid-search
+            inputId="stores-search"
+            placeholder="ابحث بالاسم أو الهاتف أو المدينة أو النشاط"
+            [value]="search()"
+            (valueChange)="search.set($event)"
+            (submitted)="search.set($event)"
+          />
+          <button type="button" class="btn btn-outline-secondary stores-filter-btn" (click)="openFilters()">
+            <i aria-hidden="true" class="bi bi-funnel"></i>فلترة
+            @if (activeFilterCount() > 0) {
+              <span class="badge text-bg-primary stores-filter-badge">{{ activeFilterCount() }}</span>
+            }
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="openCreate()">
+          <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة
+        </button>
+      </div>
+
+      <ag-grid-angular
+        class="basalt-grid"
+        [gridOptions]="gridOptions"
+        [columnDefs]="columnDefs"
+        [rowData]="filteredStores()"
+      />
+    </div>
+  </section>
+</div>

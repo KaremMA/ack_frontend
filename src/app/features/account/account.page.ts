@@ -5,6 +5,7 @@ import { UserSessionService } from '@core/services/user-session.service';
 
 @Component({
   selector: 'app-account-page',
+  standalone: false,
   templateUrl: './account.page.html',
   styleUrl: './account.page.scss',
 })

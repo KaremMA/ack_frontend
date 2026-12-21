@@ -1,0 +1,66 @@
+.basalt-trend-card {
+  --basalt-trend-tone: var(--basalt-tone, var(--basalt-hue));
+  --basalt-foot-x: 1.1rem;
+  position: relative;
+  min-width: 0;
+  padding: 1.1rem var(--basalt-foot-x) 1.1rem;
+  border-radius: var(--basalt-radius-xl);
+  border: 1px solid var(--basalt-edge);
+  overflow: hidden;
+  background: var(--basalt-plane);
+}
+
+.basalt-trend-card-top {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.basalt-trend-card-label {
+  margin: 0;
+  font-size: var(--basalt-text-800);
+  font-weight: var(--basalt-weight-semibold);
+  color: color-mix(in srgb, var(--basalt-copy-muted) 72%, var(--basalt-copy));
+}
+
+.basalt-trend-card-icon {
+  color: color-mix(in srgb, var(--basalt-trend-tone) 70%, var(--basalt-copy));
+  background: color-mix(in srgb, var(--basalt-trend-tone) 14%, var(--basalt-plane));
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--basalt-radius-md-inner);
+  font-size: var(--basalt-text-950);
+  display: grid;
+  place-items: center;
+}
+
+.basalt-trend-card.tone-success {
+  --basalt-trend-tone: var(--basalt-success);
+}
+
+.basalt-trend-card.tone-danger {
+  --basalt-trend-tone: var(--basalt-danger);
+}
+
+.basalt-trend-card.tone-info {
+  --basalt-trend-tone: var(--basalt-info);
+}
+
+.stores-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.basalt-trend-card-value {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: var(--basalt-weight-extrabold);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--basalt-copy);
+}

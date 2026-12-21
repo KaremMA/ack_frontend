@@ -1,0 +1,47 @@
+.basalt-grid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.basalt-grid-toolbar-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.card:has(.basalt-grid) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 14rem;
+  margin-bottom: 0;
+}
+
+.card:has(.basalt-grid) > .card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.basalt-grid {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+}
+
+.basalt-grid .ag-cell-focus,
+.basalt-grid .ag-cell-range-selected,
+.basalt-grid .ag-cell-range-single-cell {
+  border-color: transparent !important;
+  outline: none !important;
+}

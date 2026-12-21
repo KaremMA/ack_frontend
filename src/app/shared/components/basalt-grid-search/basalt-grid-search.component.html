@@ -1,0 +1,21 @@
+<form class="basalt-grid-search" (ngSubmit)="onSubmit($event)">
+  <div class="input-group">
+    <span class="input-group-text">
+      <i aria-hidden="true" class="bi bi-search"></i>
+      بحث
+    </span>
+    <input
+      #searchInput
+      class="form-control"
+      type="search"
+      [id]="inputId"
+      [attr.placeholder]="placeholder || null"
+      autocomplete="off"
+      [value]="value"
+      (input)="onInput($event)"
+    />
+    <button type="submit" class="btn btn-primary" aria-label="بحث">
+      <i aria-hidden="true" class="bi bi-search"></i>
+    </button>
+  </div>
+</form>

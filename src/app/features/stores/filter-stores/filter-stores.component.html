@@ -1,0 +1,76 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading
+    title="فلترة المتاجر"
+    subtitle="تصفية القائمة حسب المدينة والنشاط والحالة وواتساب والأصناف."
+    icon="bi bi-funnel"
+  />
+  <div class="basalt-dialog-body">
+    <form id="stores-filter-form" class="stores-filter-form" [formGroup]="form" (ngSubmit)="apply()">
+      <div class="stores-filter-fields">
+        <div>
+          <label class="form-label" for="filter-city">المدينة</label>
+          <select id="filter-city" class="form-select" formControlName="cityId" data-basalt-select="search" data-search-placeholder="بحث">
+            <option value="">الكل</option>
+            @for (city of cities(); track city.id) {
+              <option [value]="city.id">{{ city.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="filter-activity">النشاط</label>
+          <select id="filter-activity" class="form-select" formControlName="activityId" data-basalt-select="search" data-search-placeholder="بحث">
+            <option value="">الكل</option>
+            @for (activity of activities(); track activity.id) {
+              <option [value]="activity.id">{{ activity.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="stores-filter-wide">
+          <span class="form-label d-block">الحالة</span>
+          <div class="stores-filter-radios">
+            <div class="form-check">
+              <input id="filter-status-all" class="form-check-input" type="radio" formControlName="status" value="all" />
+              <label class="form-check-label" for="filter-status-all">الكل</label>
+            </div>
+            <div class="form-check">
+              <input id="filter-status-active" class="form-check-input" type="radio" formControlName="status" value="active" />
+              <label class="form-check-label" for="filter-status-active">نشط</label>
+            </div>
+            <div class="form-check">
+              <input id="filter-status-inactive" class="form-check-input" type="radio" formControlName="status" value="inactive" />
+              <label class="form-check-label" for="filter-status-inactive">غير نشط</label>
+            </div>
+          </div>
+        </div>
+        <div class="stores-filter-wide">
+          <span class="form-label d-block">واتساب</span>
+          <div class="stores-filter-radios">
+            <div class="form-check">
+              <input id="filter-whatsapp-all" class="form-check-input" type="radio" formControlName="whatsapp" value="all" />
+              <label class="form-check-label" for="filter-whatsapp-all">الكل</label>
+            </div>
+            <div class="form-check">
+              <input id="filter-whatsapp-yes" class="form-check-input" type="radio" formControlName="whatsapp" value="yes" />
+              <label class="form-check-label" for="filter-whatsapp-yes">لديه واتساب</label>
+            </div>
+            <div class="form-check">
+              <input id="filter-whatsapp-no" class="form-check-input" type="radio" formControlName="whatsapp" value="no" />
+              <label class="form-check-label" for="filter-whatsapp-no">بدون واتساب</label>
+            </div>
+          </div>
+        </div>
+        <div class="stores-filter-wide">
+          <div class="form-check">
+            <input id="filter-without-products" class="form-check-input" type="checkbox" formControlName="withoutProducts" />
+            <label class="form-check-label" for="filter-without-products">لا يحتوي على أصناف</label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-link" (click)="resetForm()">إعادة تعيين</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">إلغاء</button>
+    <button type="submit" class="btn btn-primary" form="stores-filter-form">تطبيق</button>
+  </footer>
+</div>

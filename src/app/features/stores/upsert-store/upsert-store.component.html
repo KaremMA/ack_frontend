@@ -1,0 +1,94 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading
+    [title]="dialogTitle()"
+    subtitle="اسم المتجر وأرقام التواصل والمدينة والنشاط واللوجو."
+    icon="bi bi-shop"
+  />
+  <div class="basalt-dialog-body">
+    <form id="store-form" class="stores-form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="stores-fields">
+        <div>
+          <label class="form-label" for="store-name">اسم المتجر</label>
+          <input id="store-name" class="form-control" type="text" formControlName="name" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="store-phone">الهاتف الأول</label>
+          <input id="store-phone" class="form-control" type="tel" formControlName="phone" placeholder="0912345678" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="store-phone-2">الهاتف الثاني</label>
+          <input id="store-phone-2" class="form-control" type="tel" formControlName="phoneSecondary" placeholder="اختياري" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="store-whatsapp">واتساب</label>
+          <div class="input-group">
+            <input id="store-whatsapp" class="form-control" type="tel" formControlName="whatsappPhone" placeholder="0912345678" autocomplete="off" />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="copyPhoneToWhatsapp()"
+              [disabled]="!form.controls.phone.value.trim()"
+            >
+              <i aria-hidden="true" class="bi bi-clipboard"></i>نسخ من الرقم الأول
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="store-city">المدينة</label>
+          <select id="store-city" class="form-select" formControlName="cityId" data-basalt-select="search" data-search-placeholder="بحث">
+            <option [ngValue]="0">اختر المدينة</option>
+            @for (city of cities(); track city.id) {
+              <option [ngValue]="city.id">{{ city.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="store-activity">النشاط التجاري</label>
+          <select id="store-activity" class="form-select" formControlName="activityId" data-basalt-select="search" data-search-placeholder="بحث">
+            <option [ngValue]="0">اختر النشاط</option>
+            @for (activity of activities(); track activity.id) {
+              <option [ngValue]="activity.id">{{ activity.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="stores-fields-wide">
+          <span class="form-label d-block">لوجو المتجر</span>
+          <div
+            class="basalt-empty basalt-empty-framed basalt-empty-drop store-logo-drop"
+            [class.is-over]="logoDragOver()"
+            (dragenter)="onLogoDrag($event)"
+            (dragover)="onLogoDrag($event)"
+            (dragleave)="onLogoDragLeave($event)"
+            (drop)="onLogoDrop($event)"
+          >
+            @if (previewLogo(); as preview) {
+              <img class="store-logo-preview" [src]="preview" alt="" />
+            } @else {
+              <span class="basalt-empty-icon" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+            }
+            <p class="basalt-empty-title">اسحب الصورة هنا</p>
+            <p class="basalt-empty-text">أو اخترها من جهازك. PNG أو JPG أو WEBP.</p>
+            <div class="basalt-empty-actions">
+              <label class="btn btn-outline-secondary" for="store-logo-file">
+                <i aria-hidden="true" class="bi bi-folder2-open"></i>اختيار صورة
+              </label>
+            </div>
+            <input id="store-logo-file" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" (change)="onLogoSelected($event)" />
+            <p class="basalt-empty-overlay" aria-hidden="true"><i class="bi bi-download"></i>أفلت الصورة هنا</p>
+          </div>
+        </div>
+        <div>
+          <span class="form-label d-block">الحالة</span>
+          <div class="form-check form-switch">
+            <input id="store-active" class="form-check-input" type="checkbox" role="switch" formControlName="isActive" />
+            <label class="form-check-label" for="store-active">المتجر نشط</label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">إلغاء</button>
+    <button type="submit" class="btn btn-primary" form="store-form" [disabled]="saving()">حفظ</button>
+  </footer>
+</div>

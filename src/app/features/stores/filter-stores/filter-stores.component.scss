@@ -1,0 +1,31 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 90vh;
+}
+
+.stores-filter-form {
+  margin: 0;
+}
+
+.stores-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.stores-filter-wide {
+  grid-column: 1 / -1;
+}
+
+.stores-filter-radios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.stores-filter-wide > .form-check {
+  display: inline-flex;
+}

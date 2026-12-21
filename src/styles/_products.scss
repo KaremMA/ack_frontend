@@ -1,0 +1,1308 @@
+/**
+ * Products page (products.html), everything under .prl-.
+ *
+ * The page header, tabs, segmented control, styled selects, applied
+ * chips, drawer, dialog and empty state are shared parts from
+ * basalt.css. This file lays them out and owns the store look: the
+ * plain paper, the head, the filter column, the photo tiles, the table
+ * and the quick view.
+ * Colors are --basalt-* tokens passed through color-mix(), so every
+ * palette and mode keeps its own hues.
+ */
+
+/* The page, plus the drawer and dialog that open outside <main>. */
+
+.prl-page,
+.prl-drawer,
+.prl-editor {
+  /* Muted text leans toward the body color, which keeps it above 4.5:1
+     on the paler palettes and on a hovered row. */
+  --prl-quiet: color-mix(in srgb, var(--basalt-copy-muted) 70%, var(--basalt-copy));
+  /* The primary on its own misses 4.5:1 in a few light palettes. */
+  --prl-link: color-mix(in srgb, var(--basalt-hue) 70%, var(--basalt-copy));
+  --prl-row-hover: color-mix(in srgb, var(--basalt-hue) 4%, var(--basalt-plane));
+  --prl-row-on: color-mix(in srgb, var(--basalt-hue) 8%, var(--basalt-plane));
+}
+
+/* Each product group borrows a hue from the palette's chart colors. */
+
+.prl-tone-1 {
+  --prl-tone: var(--basalt-series-1);
+}
+
+.prl-tone-3 {
+  --prl-tone: var(--basalt-series-3);
+}
+
+.prl-tone-5 {
+  --prl-tone: var(--basalt-series-5);
+}
+
+.prl-tone-8 {
+  --prl-tone: var(--basalt-series-8);
+}
+
+.prl-mono {
+  font-family: var(--basalt-font-mono);
+  font-size: 0.92em;
+  letter-spacing: 0.01em;
+}
+
+.prl-link,
+.prl-link.btn-link {
+  font-weight: var(--basalt-weight-semibold);
+  text-decoration: none;
+  color: var(--prl-link);
+}
+
+.prl-link:hover,
+.prl-link:focus-visible,
+.prl-link.btn-link:hover {
+  text-decoration: underline;
+  color: var(--basalt-copy);
+}
+
+/* The page reads like a store: plain white paper in light mode and a deep
+   near-black in dark mode, with no tinted canvas behind it. The paper is
+   mixed from the palette's own tokens, so every palette keeps its cast. */
+
+body:has(.prl-store) {
+  --prl-paper: var(--basalt-plane);
+  --basalt-canvas: var(--prl-paper);
+}
+
+[data-bs-theme="dark"] body:has(.prl-store) {
+  --prl-paper: color-mix(in srgb, var(--basalt-copy) 2%, #050506);
+  --basalt-plane: color-mix(in srgb, var(--basalt-copy) 6%, #050506);
+}
+
+.prl-store {
+  /* The pale ground behind each product photo. */
+  --prl-photo: color-mix(in srgb, var(--basalt-copy) 4%, var(--prl-paper));
+}
+
+/* The head: a small breadcrumb, an uppercase title set wide and light, and
+   two or three lines about the page. */
+
+.prl-hero {
+  margin: 0.25rem 0 2rem;
+}
+
+.prl-crumbs .breadcrumb {
+  --bs-breadcrumb-divider-color: var(--prl-quiet);
+  --bs-breadcrumb-item-active-color: var(--prl-quiet);
+  font-size: var(--basalt-text-750);
+
+  & a {
+    text-decoration: none;
+    color: var(--prl-quiet);
+  }
+  & a:hover {
+    text-decoration: underline;
+    color: var(--basalt-copy);
+  }
+}
+
+.prl-title {
+  margin: 0.9rem 0 0.6rem;
+  font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--basalt-copy);
+}
+
+.prl-lede {
+  max-width: 46ch;
+  margin: 0;
+  font-size: var(--basalt-text-850);
+  line-height: 1.55;
+  color: var(--basalt-copy-body);
+}
+
+/* The filter column sits beside the catalog from 1200px; under that it is
+   the same column opening from the Filters button. */
+
+.prl-shop {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .prl-shop {
+    grid-template-columns: 13.75rem minmax(0, 1fr);
+  }
+  .prl-toolbar .prl-filter-btn.btn,
+  .prl-facets .prl-facets-done.btn {
+    display: none;
+  }
+}
+
+.prl-facets {
+  --bs-offcanvas-width: min(22rem, 100vw);
+}
+
+.prl-facets-title {
+  font-size: var(--basalt-text-800);
+  font-weight: var(--basalt-weight-bold);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.prl-facets-inner {
+  width: 100%;
+}
+
+.prl-facets-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 1.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.prl-facets-label {
+  margin: 0;
+  font-size: var(--basalt-text-700);
+  font-weight: var(--basalt-weight-bold);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--basalt-copy);
+}
+
+@media (max-width: 1199.98px) {
+  .prl-facets-label {
+    visibility: hidden;
+  }
+}
+
+.prl-facets-clear.btn,
+.prl-facet-more.btn {
+  padding: 0;
+  border: 0;
+  font-size: var(--basalt-text-780);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--basalt-copy-body);
+
+  &:hover {
+    color: var(--basalt-copy);
+  }
+}
+
+.prl-facet {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 0 1.1rem;
+  border: 0;
+  border-top: 1px solid var(--basalt-edge);
+
+  & > .prl-facet-head + * {
+    clear: both;
+  }
+}
+
+/* A floated legend sits inside the fieldset like a heading, under the
+   divider rather than on it. */
+
+.prl-facet-head {
+  float: inline-start;
+  width: 100%;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  font-size: var(--basalt-text-700);
+  font-weight: var(--basalt-weight-bold);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--basalt-copy);
+}
+
+.prl-facet-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prl-facet-item {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+
+  & .form-check-input {
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: var(--basalt-radius-3xs);
+  }
+  &.is-empty .prl-facet-label {
+    color: var(--basalt-copy-muted);
+  }
+}
+
+.prl-facet-label {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  justify-content: space-between;
+  min-width: 0;
+  font-size: var(--basalt-text-820);
+  color: var(--basalt-copy-body);
+  cursor: pointer;
+
+  & > span:first-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.prl-facet-n {
+  font-size: var(--basalt-text-750);
+  font-variant-numeric: tabular-nums;
+  color: var(--prl-quiet);
+}
+
+.prl-facet-more.btn {
+  margin-top: 0.6rem;
+}
+
+.prl-range {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.prl-range-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+
+  & > span[aria-hidden] {
+    position: absolute;
+    top: 50%;
+    left: 0.55rem;
+    font-size: var(--basalt-text-800);
+    color: var(--prl-quiet);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  & .form-control {
+    padding-left: 2rem;
+    border-radius: 2px;
+    font-size: var(--basalt-text-800);
+    -moz-appearance: textfield;
+  }
+  & .form-control::-webkit-inner-spin-button,
+  & .form-control::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+}
+
+.prl-range-to {
+  font-size: var(--basalt-text-750);
+  color: var(--prl-quiet);
+}
+
+.prl-facets-done {
+  margin-top: 1rem;
+}
+
+/* The catalog: groups, the quiet row, then tiles or a table. */
+
+.prl-cat {
+  container: prl-cat / inline-size;
+  min-width: 0;
+}
+
+/* The tabs scroll sideways rather than wrap, with no scrollbar showing. */
+
+.prl-groups {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+
+  & .basalt-tabs-list {
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
+  }
+  & .basalt-tabs-list .nav-link {
+    white-space: nowrap;
+  }
+}
+
+/* One quiet row: search and Filters first; the count, the order,
+   Tiles / Table and the catalog actions at the other end. */
+
+.prl-toolbar {
+  display: flex;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 0 1.4rem;
+}
+
+.prl-toolbar-start,
+.prl-toolbar-end,
+.prl-toolbar-actions {
+  display: flex;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.prl-toolbar-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.prl-toolbar-actions {
+  gap: 0.4rem;
+
+  & .btn {
+    white-space: nowrap;
+  }
+}
+
+.prl-quiet-btn.btn {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  font-size: var(--basalt-text-820);
+  font-weight: var(--basalt-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--basalt-copy-body);
+
+  &:hover,
+  &.is-on {
+    color: var(--basalt-copy);
+  }
+}
+
+/* Search is an icon that opens into a field when used. */
+
+.prl-search {
+  position: relative;
+  width: 2.25rem;
+  transition: width 0.2s ease;
+
+  & > .bi {
+    position: absolute;
+    top: 50%;
+    right: 0.7rem;
+    z-index: 1;
+    transform: translateY(-50%);
+    font-size: var(--basalt-text-900);
+    color: var(--basalt-copy-body);
+    pointer-events: none;
+  }
+  & .form-control {
+    height: 2.1rem;
+    padding: 0.25rem 2.05rem 0.25rem 0.5rem;
+    border-color: transparent;
+    border-radius: 2px;
+    font-size: var(--basalt-text-820);
+    background-color: transparent;
+    cursor: pointer;
+  }
+  & .form-control::placeholder {
+    color: transparent;
+  }
+  &:focus-within,
+  &:has(.form-control:not(:placeholder-shown)) {
+    width: 15rem;
+
+    & .form-control {
+      border-color: var(--basalt-edge-strong);
+      cursor: text;
+    }
+    & .form-control::placeholder {
+      color: var(--prl-quiet);
+    }
+  }
+}
+
+.prl-sort.form-select {
+  width: auto;
+  min-width: 11.5rem;
+  border-radius: 2px;
+  font-size: var(--basalt-text-820);
+}
+
+.prl-applied {
+  flex: 1 1 100%;
+  order: 1;
+}
+
+.prl-summary {
+  margin: 0;
+  font-size: var(--basalt-text-800);
+  white-space: nowrap;
+  color: var(--prl-quiet);
+}
+
+.prl-layout .basalt-segmented-option .bi {
+  margin: 0;
+}
+
+/* Filters carries the number in use. */
+
+.prl-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: var(--basalt-weight-bold);
+  color: var(--prl-paper);
+  background: var(--basalt-copy);
+}
+
+/* The bulk bar appears above the table while rows are checked. */
+
+.prl-bulk {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--basalt-radius-lg);
+  border: 1px solid var(--basalt-hue-border);
+  background: var(--basalt-hue-soft);
+
+  & .btn {
+    white-space: nowrap;
+  }
+  & .btn-outline-secondary {
+    background: var(--basalt-plane);
+  }
+}
+
+.prl-bulk-count {
+  margin-inline-end: 0.5rem;
+  font-weight: var(--basalt-weight-bold);
+  font-size: var(--basalt-text-875);
+  color: var(--basalt-copy);
+}
+
+/* A product picture is the photo over a tinted tile holding the
+   product's icon, so a product with no photo, or one whose photo fails
+   to load, still gets a picture in its group's color. */
+
+.prl-pic {
+  position: relative;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--prl-tone, var(--basalt-hue)) 55%, var(--basalt-copy));
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      color-mix(in srgb, var(--prl-tone, var(--basalt-hue)) 24%, transparent),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--prl-tone, var(--basalt-hue)) 12%, var(--basalt-plane));
+}
+
+:root[data-basalt-gradients="off"] .prl-pic {
+  background-image: none;
+}
+
+.prl-pic-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.prl-pic-sm {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--basalt-radius-lg-inner);
+  font-size: var(--basalt-text-1100);
+}
+
+.prl-pic-lg {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--basalt-radius-lg);
+  font-size: var(--basalt-text-1300);
+}
+
+/* The tiles: a portrait photo on a pale ground with one round button in
+   its corner, and under it, centered, the maker, the name and the price.
+   Four across on wide screens, three on tablets, two on phones. */
+
+.prl-grid {
+  display: grid;
+  gap: 2.75rem 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .prl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .prl-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.prl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  cursor: pointer;
+
+  &:hover .prl-card-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* The photo carries the keyboard ring on behalf of the name link. */
+  &:has(.prl-card-link:focus-visible) .prl-card-art {
+    box-shadow: 0 0 0 3px var(--prl-paper), 0 0 0 5px var(--basalt-hue);
+  }
+}
+
+.prl-card-media {
+  position: relative;
+}
+
+.prl-card-art.prl-pic {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+  font-size: 2.25rem;
+  color: var(--basalt-copy-faint);
+  background: var(--prl-photo);
+}
+
+.prl-card-menu {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 2;
+
+  & .prl-menu-btn.btn-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    font-size: var(--basalt-text-950);
+    color: var(--basalt-copy);
+    background: color-mix(in srgb, var(--prl-paper) 88%, transparent);
+    box-shadow: 0 1px 4px -1px color-mix(in srgb, var(--basalt-copy) 30%, transparent);
+  }
+  & .prl-menu-btn.btn-icon:hover,
+  & .prl-menu-btn.btn-icon[aria-expanded="true"] {
+    background: var(--prl-paper);
+  }
+}
+
+.prl-menu-btn.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: var(--basalt-radius-md-inner);
+  color: var(--basalt-copy-body);
+}
+
+.prl-row-menu .prl-menu-btn.btn-icon:hover {
+  color: var(--basalt-copy);
+  background: var(--basalt-wash);
+}
+
+.prl-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem 0.25rem 0;
+  text-align: center;
+}
+
+.prl-card-maker {
+  margin: 0 0 0.3rem;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--basalt-text-700);
+  font-weight: var(--basalt-weight-bold);
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  color: var(--basalt-copy);
+}
+
+.prl-card-name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--basalt-text-820);
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* The name opens the quick view, and so does the rest of the tile. */
+
+.prl-card-link {
+  text-decoration: none;
+  color: var(--basalt-copy-body);
+
+  /* The ring is on the photo, so the name itself draws none. */
+  &:focus-visible {
+    box-shadow: none;
+  }
+}
+
+.prl-card-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0.35rem 0 0;
+  font-size: var(--basalt-text-820);
+  font-weight: var(--basalt-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--basalt-copy);
+}
+
+/* A running sale: the new price and the share off in red, the old price
+   struck through. */
+
+.prl-sale,
+.prl-off {
+  color: color-mix(in srgb, var(--basalt-danger) 85%, var(--basalt-copy));
+}
+
+.prl-off {
+  font-weight: var(--basalt-weight-medium);
+}
+
+.prl-was {
+  font-weight: 400;
+  color: var(--prl-quiet);
+}
+
+.prl-card-pill {
+  margin: 0.6rem 0 0;
+
+  & span {
+    display: inline-block;
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    font-size: var(--basalt-text-660);
+    font-weight: var(--basalt-weight-semibold);
+    color: var(--basalt-copy-body);
+    background: color-mix(in srgb, var(--basalt-copy) 7%, var(--prl-paper));
+  }
+}
+
+/* Load more, centered under the tiles, with how many are showing. */
+
+.prl-loadmore {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+  margin-top: 3rem;
+}
+
+.prl-loadmore-count {
+  margin: 0;
+  font-size: var(--basalt-text-750);
+  color: var(--prl-quiet);
+}
+
+.prl-loadmore-btn.btn {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  font-size: var(--basalt-text-800);
+  font-weight: var(--basalt-weight-semibold);
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: uppercase;
+  color: var(--basalt-copy);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* The table hangs out of the card by the cells' side padding, so the
+   first column's text starts on the card edge under the title. */
+
+.prl-table-wrap {
+  margin: 0 -0.55rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prl-table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--basalt-copy-body);
+  margin: 0;
+  color: var(--basalt-copy-body);
+
+  & > :not(caption) > * > * {
+    padding: var(--basalt-pad-row-y) 0.5rem;
+    border-bottom-color: var(--basalt-edge);
+    color: inherit;
+    background: transparent;
+  }
+
+  & thead th {
+    border-bottom-color: var(--basalt-edge-strong);
+    font-size: var(--basalt-text-710);
+    font-weight: var(--basalt-weight-bold);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--prl-quiet);
+  }
+
+  & tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+.prl-row {
+  cursor: pointer;
+  transition: background-color 170ms ease;
+
+  &:hover {
+    background: var(--prl-row-hover);
+  }
+  &.is-selected {
+    background: var(--prl-row-on);
+  }
+}
+
+.prl-col-check {
+  width: 2.25rem;
+
+  & .form-check-input {
+    margin: 0;
+    cursor: pointer;
+  }
+}
+
+.prl-col-group {
+  width: 8.5rem;
+}
+
+.prl-col-num {
+  width: 7.5rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.prl-col-menu {
+  width: 8rem;
+  text-align: end;
+}
+
+.prl-prod {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  min-width: 12rem;
+}
+
+.prl-prod-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.prl-prod-name {
+  font-weight: var(--basalt-weight-strong);
+  text-decoration: none;
+  color: var(--basalt-copy);
+
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus-visible {
+    border-radius: var(--basalt-radius-2xs);
+    box-shadow: 0 0 0 2px var(--basalt-hue);
+  }
+}
+
+.prl-prod-sku {
+  font-size: var(--basalt-text-800);
+  color: var(--prl-quiet);
+}
+
+.prl-group {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--prl-tone);
+  }
+}
+
+.prl-num {
+  font-weight: var(--basalt-weight-semibold);
+  color: var(--basalt-copy);
+}
+
+.prl-sub {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--basalt-text-800);
+  white-space: nowrap;
+  color: var(--prl-quiet);
+}
+
+/* A product just added flashes once, as a card or as a row. */
+
+.prl-card.is-fresh,
+.prl-row.is-fresh {
+  animation: prl-fresh 1.8s ease;
+}
+
+@keyframes prl-fresh {
+  from {
+    background-color: var(--basalt-hue-soft);
+  }
+}
+
+/* The quick view drawer: the photo, the price, then lists of facts. */
+
+.prl-drawer {
+  --bs-offcanvas-width: 500px;
+
+  /* The title takes focus when the drawer opens, for screen readers; it
+     is not a control and so shows no ring. */
+  & .offcanvas-title:focus-visible {
+    box-shadow: none;
+  }
+  & .basalt-drawer-section {
+    margin-bottom: 1.75rem;
+  }
+}
+
+.prl-d-pill {
+  margin: 0 0 0.5rem;
+}
+
+.prl-d-text {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--basalt-copy-body);
+
+  & .prl-link {
+    white-space: nowrap;
+  }
+}
+
+.prl-d-price {
+  margin: 0 0 0.3rem;
+  font-size: var(--basalt-text-1350);
+  font-weight: var(--basalt-weight-bold);
+  color: var(--basalt-copy);
+}
+
+.prl-d-label {
+  margin: 1.1rem 0 0.6rem;
+  font-size: var(--basalt-text-710);
+  font-weight: var(--basalt-weight-bold);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--prl-quiet);
+}
+
+.prl-facts {
+  margin: 0;
+
+  & dt {
+    font-weight: var(--basalt-weight-medium);
+    color: var(--prl-quiet);
+  }
+  & dd {
+    margin: 0;
+    color: var(--basalt-copy);
+  }
+}
+
+.prl-facts-row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 8rem 1fr;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--basalt-edge);
+
+  &:first-child {
+    padding-top: 0;
+  }
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+/* A narrower catalog drops the group column (the tabs still say it), and
+   under 760px the table gives way to the tiles, so the Tiles / Table
+   switch goes too. */
+
+@container prl-cat (max-width: 1000px) {
+  .prl-col-group {
+    display: none;
+  }
+}
+
+@container prl-cat (max-width: 759.98px) {
+  .prl-layout {
+    display: none;
+  }
+}
+
+/* On a phone the row splits in two: search and Filters, then the
+   count, the order and the actions. */
+
+@media (max-width: 575.98px) {
+  .prl-toolbar-end {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
+  .prl-sort.form-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .prl-summary {
+    flex: 1 1 100%;
+  }
+  .prl-grid {
+    gap: 2rem 0.85rem;
+  }
+  .prl-search:focus-within,
+  .prl-search:has(.form-control:not(:placeholder-shown)) {
+    width: min(15rem, 55vw);
+  }
+}
+
+/* A phone-width drawer keeps its header to the name and the arrows. */
+
+@container basalt-drawer (max-width: 440px) {
+  .prl-drawer .prl-pic-lg,
+  .prl-drawer .basalt-drawer-pos {
+    display: none;
+  }
+  .prl-facts-row {
+    grid-template-columns: 6.5rem 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prl-search {
+    transition: none;
+  }
+}
+
+/* Whatever the script hides stays hidden, no matter what display the
+   element was given above. */
+
+.prl-filter-count[hidden],
+.prl-bulk[hidden],
+.prl-grid[hidden],
+.prl-table-wrap[hidden],
+.prl-empty[hidden],
+.prl-loadmore[hidden],
+.prl-facets-clear[hidden],
+.prl-facet-more[hidden],
+.prl-facet-item[hidden],
+.prl-field[hidden] {
+  display: none;
+}
+
+/* ---- Additions for this app ---- */
+
+/* The app tints the body with a gradient; the store page is plain paper. */
+
+body.basalt-doc:has(.prl-store) {
+  background-image: none;
+}
+
+/* The names are buttons here, since a product has no page of its own. */
+
+button.prl-card-link,
+button.prl-prod-name {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  text-align: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+/* The app gives every .btn and .dropdown-item a flex gap already. */
+
+.prl-page .btn > .bi.me-1 {
+  margin: 0 !important;
+}
+
+/* The tab line is plain CSS: the template's tabs script is not loaded. */
+
+.prl-groups .btn-check:checked + .nav-link {
+  color: var(--basalt-copy);
+  box-shadow: inset 0 -3px 0 var(--basalt-hue);
+  border-radius: 0;
+}
+
+.prl-groups .btn-check:focus-visible + .nav-link {
+  box-shadow: inset 0 0 0 2px var(--basalt-hue);
+}
+
+.prl-range-error {
+  margin: 0.5rem 0 0;
+  font-size: var(--basalt-text-750);
+  color: color-mix(in srgb, var(--basalt-danger) 80%, var(--basalt-copy));
+}
+
+.prl-card-pill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: center;
+}
+
+.prl-price-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
+  align-items: baseline;
+}
+
+.prl-col-price {
+  width: 11rem;
+}
+
+.prl-col-state {
+  width: 6.5rem;
+}
+
+.prl-col-menu > div {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+/* Categories the checked products' stores do not carry. */
+
+.prl-bulk .dropdown-item:disabled {
+  opacity: 0.45;
+}
+
+.prl-drawer .basalt-drawer-foot .btn {
+  justify-content: center;
+}
+
+/* RTL corrections for the shared drawer and applied chips. */
+
+.prl-drawer .offcanvas-header .btn-close,
+.prl-facets .offcanvas-header .btn-close {
+  margin: 0;
+  margin-inline-start: auto;
+}
+
+.prl-drawer .basalt-drawer-pos {
+  margin-right: 0;
+  margin-inline-end: 0.25rem;
+}
+
+.prl-drawer .offcanvas-title,
+.prl-facets .offcanvas-title {
+  letter-spacing: 0;
+}
+
+.prl-applied .basalt-applied-chip {
+  padding: 0.2rem 0.7rem 0.2rem 0.25rem;
+}
+
+.prl-crumbs .breadcrumb-item + .breadcrumb-item {
+  padding-right: var(--bs-breadcrumb-item-padding-x);
+  padding-left: 0;
+
+  &::before {
+    float: right;
+    padding-right: 0;
+    padding-left: var(--bs-breadcrumb-item-padding-x);
+  }
+}
+
+.prl-d-photo.prl-pic {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--basalt-radius-lg);
+  font-size: 2.5rem;
+  color: var(--basalt-copy-faint);
+  background: color-mix(in srgb, var(--basalt-copy) 4%, var(--basalt-plane));
+
+  & .prl-pic-img {
+    object-fit: contain;
+  }
+}
+
+.prl-d-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  align-items: baseline;
+
+  & .prl-was,
+  & .prl-off {
+    font-size: var(--basalt-text-900);
+  }
+}
+
+/* Loading placeholders keep the final layout's shape. */
+
+.prl-skel {
+  display: block;
+  height: 0.75rem;
+  border-radius: var(--basalt-radius-xs);
+  background: color-mix(in srgb, var(--basalt-copy) 8%, transparent);
+  animation: prl-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.prl-skel-photo {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+}
+
+@keyframes prl-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prl-skel {
+    animation: none;
+  }
+}
+
+/* The empty-state sizes this app's basalt.css does not carry. */
+
+.prl-empty.basalt-empty {
+  gap: 0.2rem;
+  padding: 1.6rem 1rem;
+
+  & .basalt-empty-title {
+    font-size: var(--basalt-text-920);
+    font-weight: var(--basalt-weight-strong);
+  }
+  & .basalt-empty-text {
+    max-width: 34rem;
+    margin: 0;
+    font-size: var(--basalt-text-800);
+    line-height: 1.55;
+    color: var(--basalt-empty-quiet);
+  }
+  & .basalt-empty-badge {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    font-size: var(--basalt-text-1100);
+    color: color-mix(in srgb, var(--basalt-tone) 66%, var(--basalt-copy));
+    background: color-mix(in srgb, var(--basalt-tone) 14%, var(--basalt-plane));
+  }
+}
+
+/* The dialog. The app's global .row gap would break Bootstrap's columns. */
+
+.prl-editor {
+  & .row {
+    align-items: flex-start;
+    gap: 0;
+  }
+  & .prl-field + .prl-field {
+    margin-top: 1rem;
+  }
+  & .prl-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+  }
+  & .prl-error {
+    margin-top: 0.25rem;
+    font-size: var(--basalt-text-800);
+    color: color-mix(in srgb, var(--basalt-danger) 80%, var(--basalt-copy));
+  }
+}
+
+.prl-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.prl-shot {
+  width: 6.5rem;
+
+  & img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--basalt-radius-md);
+    border: 1px solid var(--basalt-edge);
+  }
+  &.is-primary img {
+    border-color: var(--basalt-hue);
+    box-shadow: 0 0 0 1px var(--basalt-hue);
+  }
+}
+
+.prl-shot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+}

@@ -61,18 +61,26 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       return refreshInFlight.pipe(
+        catchError((refreshError: unknown) => {
+          session.clearSession();
+          void router.navigateByUrl('/auth/login');
+          return throwError(() => refreshError);
+        }),
         switchMap((payload) => {
           const retryReq = req.clone({
             setHeaders: {
               Authorization: `Bearer ${payload.accessToken}`,
             },
           });
-          return next(retryReq);
-        }),
-        catchError((refreshError: unknown) => {
-          session.clearSession();
-          void router.navigateByUrl('/auth/login');
-          return throwError(() => refreshError);
+          return next(retryReq).pipe(
+            catchError((retryError: unknown) => {
+              if (retryError instanceof HttpErrorResponse && retryError.status === 401) {
+                session.clearSession();
+                void router.navigateByUrl('/auth/login');
+              }
+              return throwError(() => retryError);
+            }),
+          );
         }),
       );
     }),

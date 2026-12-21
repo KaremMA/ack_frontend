@@ -122,6 +122,8 @@
     min-height: 1.75rem;
     padding-inline-end: 2.25rem;
     box-shadow: none;
+    direction: rtl;
+    text-align: right;
 
     &:focus,
     &:focus-visible {
@@ -214,7 +216,8 @@
 }
 
 .signin-field.is-invalid .signin-box {
-  border-color: color-mix(in srgb, var(--signin-danger) 55%, var(--signin-edge));
+  border-color: var(--signin-danger);
+  background: color-mix(in srgb, var(--signin-danger) 14%, transparent);
 }
 
 .signin-field .field-error {

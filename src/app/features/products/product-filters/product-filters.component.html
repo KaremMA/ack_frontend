@@ -1,0 +1,117 @@
+<aside
+  id="prl-filters"
+  tabindex="-1"
+  aria-labelledby="prl-filters-title"
+  class="offcanvas-xl offcanvas-start prl-facets"
+>
+  <div class="offcanvas-header">
+    <h2 id="prl-filters-title" class="offcanvas-title prl-facets-title">الفلاتر</h2>
+    <button
+      type="button"
+      class="btn-close"
+      data-bs-dismiss="offcanvas"
+      data-bs-target="#prl-filters"
+      aria-label="إغلاق الفلاتر"
+    ></button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="prl-facets-inner">
+      <div class="prl-facets-top">
+        <p class="prl-facets-label">تصفية حسب</p>
+        @if (activeCount() > 0) {
+          <button type="button" class="btn btn-link prl-facets-clear" (click)="clear()">مسح الكل</button>
+        }
+      </div>
+
+      @for (facet of beforePrice; track facet.key) {
+        <ng-container [ngTemplateOutlet]="group" [ngTemplateOutletContext]="{ $implicit: facet }" />
+      }
+
+      <fieldset class="prl-facet">
+        <legend class="prl-facet-head">السعر</legend>
+        <div class="prl-range">
+          <label class="prl-range-field">
+            <span class="visually-hidden">أقل سعر</span>
+            <span aria-hidden="true">{{ currency }}</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              placeholder="من"
+              autocomplete="off"
+              class="form-control form-control-sm"
+              [class.is-invalid]="priceError()"
+              [value]="filters().min"
+              (input)="setPrice('min', $event)"
+            />
+          </label>
+          <span aria-hidden="true" class="prl-range-to">إلى</span>
+          <label class="prl-range-field">
+            <span class="visually-hidden">أعلى سعر</span>
+            <span aria-hidden="true">{{ currency }}</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              dir="ltr"
+              placeholder="إلى"
+              autocomplete="off"
+              class="form-control form-control-sm"
+              [class.is-invalid]="priceError()"
+              [value]="filters().max"
+              (input)="setPrice('max', $event)"
+            />
+          </label>
+        </div>
+        @if (priceError()) {
+          <p class="prl-range-error" role="alert">{{ priceError() }}</p>
+        }
+      </fieldset>
+
+      @for (facet of afterPrice; track facet.key) {
+        <ng-container [ngTemplateOutlet]="group" [ngTemplateOutletContext]="{ $implicit: facet }" />
+      }
+
+      <button
+        type="button"
+        class="btn btn-primary w-100 justify-content-center prl-facets-done"
+        data-bs-dismiss="offcanvas"
+        data-bs-target="#prl-filters"
+      >
+        عرض المنتجات
+      </button>
+    </div>
+  </div>
+</aside>
+
+<ng-template #group let-facet>
+  <fieldset class="prl-facet">
+    <legend class="prl-facet-head">{{ facet.title }}</legend>
+    <ul class="prl-facet-list">
+      @for (option of visible(facet.key); track option.value) {
+        <li class="prl-facet-item" [class.is-empty]="option.count === 0">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [id]="'prl-f-' + facet.key + '-' + option.value"
+            [checked]="isChecked(facet.key, option.value)"
+            (change)="toggle(facet.key, option.value)"
+          />
+          <label class="prl-facet-label" [for]="'prl-f-' + facet.key + '-' + option.value">
+            <span [title]="option.label">{{ option.label }}</span>
+            <span class="prl-facet-n">{{ option.count }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+    @if (facet.key === 'store' && options().store.length > storesShown) {
+      <button
+        type="button"
+        class="btn btn-link prl-facet-more"
+        [attr.aria-expanded]="moreStores()"
+        (click)="moreStores.set(!moreStores())"
+      >
+        {{ moreStores() ? 'عرض أقل' : 'عرض المزيد (+' + (options().store.length - storesShown) + ')' }}
+      </button>
+    }
+  </fieldset>
+</ng-template>

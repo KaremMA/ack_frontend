@@ -4,6 +4,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import { provideCore } from '@core/providers/core.providers';
+import '@shared/grid/basalt-grid';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {

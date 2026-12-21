@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 90vh;
+}
+
+.stores-fields-wide {
+  grid-column: 1 / -1;
+}
+
+.store-logo-drop {
+  padding: 1.35rem 1rem;
+}
+
+.store-logo-preview {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  border-radius: 0.7rem;
+  margin-bottom: 0.35rem;
+  background: #f3f1fb;
+}
+
+.stores-form {
+  margin: 0;
+}
+
+.stores-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 1.25rem;
+}

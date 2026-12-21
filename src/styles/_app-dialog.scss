@@ -1,0 +1,125 @@
+.app-dialog.p-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+.app-dialog .p-dialog-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0;
+  overflow: hidden;
+}
+
+.app-dialog .p-dialog-content > * {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.app-dialog-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 90vh;
+  flex: 1 1 auto;
+}
+
+.app-dialog .basalt-dialog-head,
+.app-dialog .basalt-dialog-foot {
+  flex-shrink: 0;
+}
+
+.app-dialog .basalt-dialog-head .btn-close {
+  margin-left: 0;
+  margin-inline-start: auto;
+}
+
+.app-dialog .basalt-dialog-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.app-dialog .basalt-dialog-foot .btn,
+.app-dialog .basalt-dialog-body .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.app-dialog .form-select {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
+}
+
+.app-dialog .form-check:not(.form-switch) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 0;
+  padding-inline-start: 0;
+  text-align: start;
+}
+
+.app-dialog .form-check:not(.form-switch) .form-check-input {
+  float: none;
+  margin-left: 0;
+  margin-inline-start: 0;
+  flex: 0 0 auto;
+}
+
+.app-dialog .form-check.form-switch {
+  padding-left: 0;
+  padding-inline-start: 2.5em;
+  text-align: start;
+}
+
+.app-dialog .form-switch .form-check-input {
+  float: inline-start;
+  margin-left: 0;
+  margin-inline-start: -2.5em;
+  background-position: right center;
+}
+
+.app-dialog .form-switch .form-check-input:checked {
+  background-position: left center;
+}
+
+.app-dialog .form-range {
+  direction: ltr;
+}
+
+.app-dialog input:not([dir='ltr']),
+.app-dialog textarea:not([dir='ltr']),
+.app-dialog select:not([dir='ltr']),
+.app-dialog .basalt-select-trigger {
+  direction: rtl;
+  text-align: right;
+}
+
+.app-dialog [dir='ltr'] input,
+.app-dialog [dir='ltr'] textarea {
+  direction: ltr;
+  text-align: left;
+}
+
+.app-dialog input:not([dir='ltr'])::placeholder,
+.app-dialog textarea:not([dir='ltr'])::placeholder {
+  direction: rtl;
+  text-align: right;
+}
+
+.app-dialog .crop-stage .ngx-ic-cropper,
+.app-dialog .crop-stage .ngx-ic-move {
+  pointer-events: none;
+}
+
+.app-dialog .crop-stage .ngx-ic-source-image {
+  cursor: grab;
+}

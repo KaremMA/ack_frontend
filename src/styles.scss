@@ -6,6 +6,12 @@
 @use 'styles/rtl-ltr';
 @use 'styles/signin';
 @use 'styles/basalt-shell';
+@use 'styles/trend-cards';
+@use 'styles/app-dialog';
+@use 'styles/drop-zone';
+@use 'styles/basalt-grid';
+@use 'styles/basalt-controls';
+@use 'styles/products';
 
 @import 'primeicons/primeicons.css';
 
@@ -13,6 +19,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  outline: none !important;
 }
 
 html,
@@ -30,6 +37,12 @@ textarea {
 img {
   max-width: 100%;
   display: block;
+}
+
+app-root,
+app-main-layout {
+  display: block;
+  height: 100%;
 }
 
 .app-surface {
@@ -88,11 +101,6 @@ img {
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
   color: var(--color-text);
-
-  &:focus {
-    outline: 2px solid color-mix(in srgb, var(--color-brand-400) 70%, white);
-    outline-offset: 1px;
-  }
 }
 
 .app-label {
