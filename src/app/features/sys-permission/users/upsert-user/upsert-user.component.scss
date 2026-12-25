@@ -1,0 +1,55 @@
+.upsert-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(25, 20, 48, 0.45);
+}
+
+.upsert-panel {
+  width: 100%;
+  max-width: 36rem;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.upsert-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.upsert-fields-wide {
+  grid-column: 1 / -1;
+}
+
+.form-switch {
+  padding-left: 0;
+  padding-inline-start: 2.5em;
+  text-align: start;
+}
+
+.form-switch .form-check-input {
+  float: inline-start;
+  margin-left: 0;
+  margin-inline-start: -2.5em;
+  background-position: right center;
+}
+
+.form-switch .form-check-input:checked {
+  background-position: left center;
+}
+
+.form-select {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

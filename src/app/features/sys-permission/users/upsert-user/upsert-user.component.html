@@ -1,0 +1,133 @@
+<div class="upsert-backdrop" (click)="close()">
+  <div
+    class="card basalt-box upsert-panel"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h5 mb-0 d-flex align-items-center gap-2">
+          <i aria-hidden="true" class="bi" [class.bi-person-gear]="isEditMode" [class.bi-person-plus]="!isEditMode"></i>
+          <span>{{ isEditMode ? 'تعديل مستخدم' : 'إضافة مستخدم جديد' }}</span>
+        </h2>
+        <button type="button" class="btn btn-icon" (click)="close()" aria-label="إغلاق">
+          <i aria-hidden="true" class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <div class="upsert-fields">
+          <div>
+            <label class="form-label" for="u-username">اسم المستخدم</label>
+            <input
+              id="u-username"
+              name="username"
+              class="form-control"
+              type="text"
+              dir="ltr"
+              placeholder="ops.admin"
+              [(ngModel)]="form.username"
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <label class="form-label" for="u-group">مجموعة الصلاحيات</label>
+            <select
+              id="u-group"
+              name="groupId"
+              class="form-select"
+              [(ngModel)]="form.groupId"
+            >
+              <option [ngValue]="null" disabled>اختر المجموعة...</option>
+              @for (g of groups; track g.id) {
+                <option [ngValue]="g.id">{{ g.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label" for="u-first">الاسم الأول</label>
+            <input
+              id="u-first"
+              name="firstName"
+              class="form-control"
+              type="text"
+              placeholder="أحمد"
+              [(ngModel)]="form.firstName"
+              autocomplete="off"
+            />
+          </div>
+
+          <div>
+            <label class="form-label" for="u-last">الاسم الأخير (اختياري)</label>
+            <input
+              id="u-last"
+              name="lastName"
+              class="form-control"
+              type="text"
+              placeholder="المحمد"
+              [(ngModel)]="form.lastName"
+              autocomplete="off"
+            />
+          </div>
+
+          @if (!isEditMode) {
+            <div class="upsert-fields-wide">
+              <label class="form-label" for="u-password">كلمة المرور</label>
+              <input
+                id="u-password"
+                name="password"
+                class="form-control"
+                type="password"
+                dir="ltr"
+                placeholder="Str0ng-Pass!"
+                [(ngModel)]="form.password"
+                autocomplete="new-password"
+              />
+              <div class="form-text">
+                8 أحرف على الأقل مع حرف كبير وحرف صغير ورقم ورمز خاص.
+              </div>
+            </div>
+          }
+
+          <div class="upsert-fields-wide">
+            <div class="form-check form-switch">
+              <input
+                id="u-active"
+                name="isActive"
+                class="form-check-input"
+                type="checkbox"
+                role="switch"
+                [(ngModel)]="form.isActive"
+              />
+              <label class="form-check-label" for="u-active">
+                {{ form.isActive ? 'الحساب نشط' : 'الحساب موقوف' }}
+              </label>
+            </div>
+          </div>
+        </div>
+
+        @if (formError) {
+          <div class="alert alert-danger py-2 mt-3 mb-0">{{ formError }}</div>
+        }
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="close()"
+            [disabled]="saving"
+          >
+            إلغاء
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            <i aria-hidden="true" class="bi bi-check-lg"></i>
+            <span>{{ isEditMode ? 'حفظ التعديلات' : 'إنشاء المستخدم' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

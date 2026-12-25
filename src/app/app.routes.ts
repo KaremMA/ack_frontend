@@ -20,7 +20,13 @@ export const routes: Routes = [
       { path: 'products', component: BlankPage },
       { path: 'stores', component: BlankPage },
       { path: 'orders', component: BlankPage },
-      { path: 'users', component: BlankPage },
+      {
+  path: 'users',
+  loadChildren: () =>
+    import('@features/sys-permission/sys-permission-layout/sys_permission.route').then(
+      (m) => m.SYS_PERMISSION_ROUTES,
+    ),
+},
       {
         path: 'tools',
         loadChildren: () =>
@@ -32,5 +38,7 @@ export const routes: Routes = [
       },
     ],
   },
+
   { path: '**', component: NotFoundComponent },
+  
 ];

@@ -1,0 +1,147 @@
+<section class="card basalt-box perms-card">
+  <div class="card-body perms-card-body">
+    <!-- Top row: Group selector (right) | Save button with spacing (left) -->
+    <div class="perms-header mb-3">
+      <div class="perms-group-box">
+        <select
+          class="form-select perms-group-select"
+          aria-label="اختر مجموعة الصلاحيات"
+          [(ngModel)]="selectedGroupId"
+          (ngModelChange)="onGroupChange($event)"
+          [disabled]="loadingGroups || saving"
+        >
+          @if (groups.length === 0) {
+            <option [ngValue]="null">لا توجد مجموعات</option>
+          }
+          @for (group of groups; track group.id) {
+            <option [ngValue]="group.id">
+              {{ group.name }}
+            </option>
+          }
+        </select>
+
+        @if (dirty) {
+          <span class="badge text-bg-warning text-dark perms-badge">تعديلات غير محفوظة</span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="save()"
+        [disabled]="loadingMatrix || saving || selectedGroupId === null || rows.length === 0"
+      >
+        @if (saving) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        } @else {
+          <i aria-hidden="true" class="bi bi-check-lg"></i>
+        }
+        <span>حفظ الصلاحيات</span>
+      </button>
+    </div>
+
+    <!-- Second row: Search + بحث button (right) | Bulk buttons in RTL order (left) -->
+    <div class="perms-subbar mb-3">
+      <div class="input-group perms-search">
+        <span class="input-group-text"><i aria-hidden="true" class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="بحث باسم الشاشة أو الرمز..."
+          [(ngModel)]="search"
+          autocomplete="off"
+        />
+        @if (search) {
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="search = ''"
+            aria-label="مسح البحث"
+          >
+            <i aria-hidden="true" class="bi bi-x-lg"></i>
+          </button>
+        }
+       
+      </div>
+
+      <div class="perms-bulk-actions" dir="rtl">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="setAllPermissions(true)"
+          [disabled]="loadingMatrix || saving || filteredRows.length === 0"
+        >
+          <i aria-hidden="true" class="bi bi-check2-square"></i>
+          <span>تحديد الكل</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="setAllPermissions(false)"
+          [disabled]="loadingMatrix || saving || filteredRows.length === 0"
+        >
+          <i aria-hidden="true" class="bi bi-square"></i>
+          <span>إلغاء الكل</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="perms-table-wrap">
+      @if (loadingMatrix) {
+        <div class="perms-empty text-muted">جارٍ تحميل مصفوفة الصلاحيات...</div>
+      } @else if (filteredRows.length === 0) {
+        <div class="perms-empty text-muted">لا توجد صلاحيات مطابقة.</div>
+      } @else {
+        <table class="table table-hover align-middle perms-table mb-0">
+          <thead>
+            <tr>
+              <th class="perms-col-module">الشاشة / الصلاحية</th>
+              @for (col of columns; track col.allowKey) {
+                <th class="text-center perms-col-flag">{{ col.label }}</th>
+              }
+              <th class="text-center perms-col-all">الكل</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredRows; track row.systemActionId) {
+              <tr>
+                <td class="perms-col-module">
+                  <div class="perms-row-title">{{ row.name }}</div>
+                  <div class="perms-row-code font-monospace" dir="ltr">{{ row.code }}</div>
+                </td>
+                @for (col of columns; track col.allowKey) {
+                  <td class="text-center perms-col-flag">
+                    @if (row[col.supportKey]) {
+                      <input
+                        type="checkbox"
+                        class="form-check-input perms-check"
+                        [checked]="row[col.allowKey]"
+                        (change)="onFlagToggle(row, col, $any($event.target).checked)"
+                        [attr.aria-label]="col.label + ' - ' + row.name"
+                      />
+                    } @else {
+                      <span class="text-muted">—</span>
+                    }
+                  </td>
+                }
+                <td class="text-center perms-col-all">
+                  @if (hasAnySupport(row)) {
+                    <input
+                      type="checkbox"
+                      class="form-check-input perms-check"
+                      [checked]="isRowAllChecked(row)"
+                      (change)="toggleRowAll(row, $any($event.target).checked)"
+                      [attr.aria-label]="'تحديد الكل - ' + row.name"
+                    />
+                  } @else {
+                    <span class="text-muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</section>

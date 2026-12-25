@@ -1,0 +1,168 @@
+:host {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.perms-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.perms-card-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.perms-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(38, 28, 70, 0.08);
+}
+
+.perms-group-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.perms-group-select {
+  width: 18rem;
+  max-width: 100%;
+}
+
+.perms-subbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.perms-search {
+  width: 24rem;
+  max-width: 100%;
+
+  .input-group-text:first-child {
+    border-radius: 0 0.5rem 0.5rem 0 !important;
+  }
+
+  .btn:last-child {
+    border-radius: 0.5rem 0 0 0.5rem !important;
+  }
+
+  .form-control {
+    border-radius: 0 !important;
+  }
+}
+
+.perms-bulk-actions {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.perms-badge {
+  padding: 0.42rem 0.65rem;
+  font-weight: 600;
+}
+
+.perms-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid rgba(38, 28, 70, 0.1);
+  border-radius: 12px;
+}
+
+.perms-table {
+  table-layout: fixed;
+  width: 100%;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f3f1fb;
+    color: #191430;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(38, 28, 70, 0.12);
+    white-space: nowrap;
+    padding: 0.75rem 0.65rem;
+  }
+
+  tbody td {
+    padding: 0.62rem 0.65rem;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #faf9fd;
+  }
+}
+
+.perms-col-module {
+  width: 30%;
+  min-width: 13rem;
+}
+
+.perms-col-flag {
+  width: 12.5%;
+  min-width: 5.5rem;
+}
+
+.perms-col-all {
+  width: 7.5%;
+  min-width: 4.5rem;
+}
+
+.perms-row-title {
+  font-weight: 600;
+  color: #191430;
+  line-height: 1.25;
+}
+
+.perms-row-code {
+  font-size: 0.75rem;
+  color: #6c6588;
+  line-height: 1.2;
+}
+
+.perms-check {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  cursor: pointer;
+  vertical-align: middle;
+
+  &:checked {
+    background-color: #6d3fe0;
+    border-color: #6d3fe0;
+  }
+}
+
+.perms-empty {
+  height: 100%;
+  min-height: 14rem;
+  display: grid;
+  place-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

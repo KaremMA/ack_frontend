@@ -1,0 +1,82 @@
+
+<section class="card basalt-box groups-card">
+  <div class="card-body groups-card-body">
+    <div class="groups-toolbar mb-3">
+      <div class="input-group groups-search">
+        <span class="input-group-text"><i aria-hidden="true" class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="بحث باسم المجموعة أو الرمز أو الوصف..."
+          [(ngModel)]="search"
+          (ngModelChange)="applySearch()"
+          (keyup.enter)="applySearch()"
+          autocomplete="off"
+        />
+        @if (search) {
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="search = ''; applySearch()"
+            aria-label="مسح البحث"
+          >
+            <i aria-hidden="true" class="bi bi-x-lg"></i>
+          </button>
+        }
+                                                                                                                                                   
+      </div>
+
+      <button type="button" class="btn btn-primary" (click)="openAdd()">
+        <i aria-hidden="true" class="bi bi-plus-lg"></i>
+        <span>إضافة مجموعة</span>
+      </button>
+    </div>
+
+    <div class="groups-grid-wrap">
+      <ag-grid-angular
+        class="groups-grid"
+        [gridOptions]="gridOptions"
+        [columnDefs]="columnDefs"
+        [rowData]="groups"
+        (rowDoubleClicked)="onRowDoubleClicked($event)"
+      />
+    </div>
+  </div>
+</section>
+
+
+@if (upsertOpen) {
+  <app-upsert-group
+    [group]="selectedGroup"
+    (saved)="onUpsertSaved()"
+    (closed)="onUpsertClosed()"
+  />
+}
+
+
+@if (toDelete) {
+  <div class="modal-backdrop-custom" (click)="toDelete = null">
+    <div
+      class="card basalt-box modal-panel-sm"
+      (click)="$event.stopPropagation()"
+      role="alertdialog"
+      aria-modal="true"
+    >
+      <div class="card-body">
+        <h2 class="h5 text-danger mb-2 d-flex align-items-center gap-2">
+          <i aria-hidden="true" class="bi bi-trash"></i>
+          <span>تأكيد الحذف</span>
+        </h2>
+        <p class="mb-4">
+          هل تريد حذف المجموعة <strong>{{ toDelete.name }}</strong>؟
+        </p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" (click)="toDelete = null">
+            إلغاء
+          </button>
+          <button type="button" class="btn btn-danger" (click)="confirmDelete()">حذف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,118 @@
+<div class="modal-backdrop-custom" (click)="close()">
+  <div
+    class="card basalt-box modal-panel"
+    (click)="$event.stopPropagation()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="isEditMode ? 'تعديل مجموعة صلاحيات' : 'إضافة مجموعة صلاحيات'"
+  >
+    <div class="card-body">
+      <div class="modal-header-custom mb-3">
+        <h2 class="h5 mb-0 d-flex align-items-center gap-2">
+          <i
+            aria-hidden="true"
+            class="bi"
+            [class.bi-diagram-3]="!isEditMode"
+            [class.bi-pencil-square]="isEditMode"
+          ></i>
+          <span>{{ isEditMode ? 'تعديل مجموعة' : 'إضافة مجموعة جديدة' }}</span>
+        </h2>
+        <button
+          type="button"
+          class="btn btn-icon"
+          (click)="close()"
+          [disabled]="saving"
+          aria-label="إغلاق"
+        >
+          <i aria-hidden="true" class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      @if (formError) {
+        <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+          {{ formError }}
+        </div>
+      }
+
+      <form (ngSubmit)="submit()" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label for="group-name" class="form-label">اسم المجموعة *</label>
+            <input
+              id="group-name"
+              name="name"
+              type="text"
+              class="form-control"
+              [(ngModel)]="form.name"
+              placeholder="مثال: مدير المتجر"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="col-12 col-sm-6">
+            <label for="group-code" class="form-label">
+              رمز المجموعة {{ isEditMode ? '(غير قابل للتعديل)' : '(اختياري)' }}
+            </label>
+            <input
+              id="group-code"
+              name="code"
+              type="text"
+              class="form-control font-monospace"
+              dir="ltr"
+              [(ngModel)]="form.code"
+              placeholder="STORE_MANAGER"
+              [readonly]="isEditMode"
+              [class.bg-light]="isEditMode"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="col-12">
+            <label for="group-desc" class="form-label">الوصف (اختياري)</label>
+            <textarea
+              id="group-desc"
+              name="description"
+              rows="3"
+              class="form-control"
+              [(ngModel)]="form.description"
+              placeholder="وصف مختصر لدور المجموعة..."
+            ></textarea>
+          </div>
+
+          @if (isEditMode) {
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input
+                  id="group-active"
+                  name="isActive"
+                  type="checkbox"
+                  class="form-check-input"
+                  [(ngModel)]="form.isActive"
+                />
+                <label class="form-check-label" for="group-active">المجموعة نشطة</label>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            (click)="close()"
+            [disabled]="saving"
+          >
+            إلغاء
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            @if (saving) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            }
+            <span>{{ isEditMode ? 'حفظ التعديلات' : 'إضافة' }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
