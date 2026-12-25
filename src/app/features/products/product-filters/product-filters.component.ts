@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, inject, input, OnDestroy, output, signal } from '@angular/core';
-import { offcanvas } from '../offcanvas';
+import { offcanvas } from '@shared/utils/offcanvas';
 import { FacetKey, FacetOptions, ProductFilters } from '../product.models';
 import { CURRENCY, emptyFilters, priceRange } from '../product.utils';
 

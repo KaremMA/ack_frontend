@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, input, OnDestroy, output, signal, viewChild } from '@angular/core';
-import { offcanvas } from '../offcanvas';
+import { offcanvas } from '@shared/utils/offcanvas';
 import { Product } from '../product.models';
 import { discountPercent, formatPrice, hasDiscount, primaryImage, toneClass } from '../product.utils';
 

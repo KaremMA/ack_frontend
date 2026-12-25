@@ -7,6 +7,7 @@ export interface ConfirmDialogData {
   message: string;
   confirmLabel: string;
   icon: string;
+  tone?: 'danger' | 'success';
 }
 
 /** يُغلق بالقيمة true عند التأكيد فقط. */
@@ -22,7 +23,7 @@ export interface ConfirmDialogData {
       </div>
       <footer class="basalt-dialog-foot">
         <button type="button" class="btn btn-outline-secondary" (click)="ref.close(false)">إلغاء</button>
-        <button type="button" class="btn btn-danger" (click)="ref.close(true)">
+        <button type="button" class="btn" [class]="'btn-' + (data.tone ?? 'danger')" (click)="ref.close(true)">
           <i aria-hidden="true" [class]="data.icon"></i>{{ data.confirmLabel }}
         </button>
       </footer>

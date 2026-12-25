@@ -1,0 +1,108 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading
+    [title]="agent ? 'تعديل وكيل' : 'إضافة وكيل'"
+    subtitle="بيانات الوكيل وحساب دخوله إلى التطبيق."
+    icon="bi bi-person-badge"
+  />
+  <div class="basalt-dialog-body">
+    <form #formElement id="agent-form" class="stores-form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="stores-fields">
+        <div class="stores-fields-wide agent-photo">
+          @if (preview(); as src) {
+            <img class="agent-photo-img" [src]="src" alt="صورة الوكيل" />
+          } @else {
+            <span class="agent-photo-img" aria-hidden="true"><i class="bi bi-person"></i></span>
+          }
+          <label class="btn btn-outline-secondary" for="agent-avatar">
+            <i aria-hidden="true" class="bi bi-image"></i>{{ preview() ? 'تغيير الصورة' : 'اختيار صورة' }}
+          </label>
+          <input
+            #avatarInput
+            id="agent-avatar"
+            class="visually-hidden"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="pickAvatar(avatarInput)"
+          />
+          @if (preview()) {
+            <button type="button" class="btn btn-link" (click)="removeAvatar()">إزالة</button>
+          }
+        </div>
+        <div>
+          <label class="form-label" for="agent-first">الاسم الأول</label>
+          <input id="agent-first" class="form-control" type="text" formControlName="firstName" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="agent-last">اللقب</label>
+          <input id="agent-last" class="form-control" type="text" formControlName="lastName" placeholder="اختياري" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="agent-username">اسم المستخدم</label>
+          <input id="agent-username" class="form-control" type="text" dir="ltr" formControlName="username" autocomplete="off" aria-describedby="agent-username-help" />
+          <div id="agent-username-help" class="form-text">أحرف إنجليزية وأرقام، 3 خانات على الأقل.</div>
+        </div>
+        @if (!agent) {
+          <div>
+            <label class="form-label" for="agent-password">كلمة المرور</label>
+            <div class="input-group" dir="ltr">
+              <input
+                id="agent-password"
+                class="form-control"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                aria-describedby="agent-password-help"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+                (click)="showPassword.set(!showPassword())"
+              >
+                <i aria-hidden="true" class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+              </button>
+            </div>
+            <div id="agent-password-help" class="form-text">8 خانات على الأقل، بحرف كبير وصغير ورقم ورمز.</div>
+          </div>
+        }
+        <div>
+          <label class="form-label" for="agent-phone">الهاتف</label>
+          <input id="agent-phone" class="form-control" type="tel" formControlName="phone" placeholder="0912345678" autocomplete="off" />
+        </div>
+        <div>
+          <label class="form-label" for="agent-whatsapp">واتساب</label>
+          <div class="input-group">
+            <input id="agent-whatsapp" class="form-control" type="tel" formControlName="whatsappPhone" placeholder="اختياري" autocomplete="off" />
+            <button type="button" class="btn btn-outline-secondary" (click)="copyPhone()">
+              <i aria-hidden="true" class="bi bi-clipboard"></i>نفس الهاتف
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="form-label" for="agent-city">المدينة</label>
+          <select id="agent-city" class="form-select" formControlName="cityId" data-basalt-select="search" data-search-placeholder="بحث">
+            <option [ngValue]="0">اختر المدينة</option>
+            @for (city of cities(); track city.id) {
+              <option [ngValue]="city.id">{{ city.name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="agent-address">العنوان</label>
+          <input id="agent-address" class="form-control" type="text" formControlName="address" placeholder="اختياري" autocomplete="off" />
+        </div>
+        <div>
+          <span class="form-label d-block">الحالة</span>
+          <div class="form-check form-switch">
+            <input id="agent-active" class="form-check-input" type="checkbox" role="switch" formControlName="isActive" />
+            <label class="form-check-label" for="agent-active">نشط ويستطيع الدخول</label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-outline-secondary" (click)="ref.close(false)">إلغاء</button>
+    <button type="submit" class="btn btn-primary" form="agent-form" [disabled]="saving()">حفظ</button>
+  </footer>
+</div>

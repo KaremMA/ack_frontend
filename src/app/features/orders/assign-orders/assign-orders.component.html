@@ -1,0 +1,68 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading [title]="title" [subtitle]="subtitle" icon="bi bi-person-plus" />
+  <div class="basalt-dialog-body">
+    <label class="visually-hidden" for="assign-search">بحث عن وكيل</label>
+    <input
+      #field
+      id="assign-search"
+      class="form-control mb-3"
+      type="search"
+      placeholder="ابحث بالاسم أو الهاتف أو المدينة"
+      autocomplete="off"
+      (input)="search.set(field.value)"
+    />
+    @switch (state()) {
+      @case ('loading') {
+        <p class="m-0">جارٍ تحميل الوكلاء…</p>
+      }
+      @case ('failed') {
+        <p>تعذر تحميل الوكلاء.</p>
+        <button type="button" class="btn btn-outline-secondary" (click)="load()">إعادة المحاولة</button>
+      }
+      @default {
+        <div class="ord-agents" role="radiogroup" aria-label="الوكلاء">
+          @for (agent of visible(); track agent.id) {
+            <label class="ord-agent">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="assign-agent"
+                [checked]="chosen() === agent.id"
+                (change)="chosen.set(agent.id)"
+              />
+              <app-person-avatar [name]="agent.name" [url]="agent.avatarUrl" />
+              <span class="cell-text">
+                <strong>{{ agent.name }}</strong>
+                <small>{{ agent.cityName ?? 'بلا مدينة' }} · <bdi>{{ agent.phone }}</bdi></small>
+              </span>
+              @if (cityId !== null && agent.cityId === cityId) {
+                <span class="badge text-bg-success">نفس المدينة</span>
+              }
+              <span class="badge" [class]="agent.openOrders ? 'text-bg-info' : 'text-bg-secondary'">
+                {{ agent.openOrders ? count(agent.openOrders) : 'متفرغ' }}
+              </span>
+            </label>
+          } @empty {
+            <p class="m-0">لا يوجد وكيل نشط مطابق.</p>
+          }
+        </div>
+      }
+    }
+  </div>
+  <footer class="basalt-dialog-foot">
+    @if (hasAgent) {
+      <button type="button" class="btn btn-link text-danger" [disabled]="saving()" (click)="save(null)">
+        إلغاء الإسناد
+      </button>
+    }
+    <button type="button" class="btn btn-outline-secondary" (click)="ref.close()">إغلاق</button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="saving() || chosen() === null"
+      (click)="save(chosen())"
+    >
+      إسناد
+    </button>
+  </footer>
+</div>

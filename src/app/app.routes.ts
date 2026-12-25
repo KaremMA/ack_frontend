@@ -25,7 +25,14 @@ export const routes: Routes = [
         path: 'stores',
         loadChildren: () => import('@features/stores/stores.module').then((m) => m.StoresModule),
       },
-      { path: 'orders', component: BlankPage },
+      {
+        path: 'orders',
+        loadChildren: () => import('@features/orders/orders.module').then((m) => m.OrdersModule),
+      },
+      {
+        path: 'agents',
+        loadChildren: () => import('@features/agents/agents.module').then((m) => m.AgentsModule),
+      },
       { path: 'users', component: BlankPage },
       {
         path: 'tools',

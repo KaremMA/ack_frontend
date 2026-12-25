@@ -1,0 +1,162 @@
+<!-- بلا خلفية معتمة: القائمة تبقى قابلة للاستخدام، والحوارات تأخذ التركيز. -->
+<div
+  #panel
+  role="dialog"
+  aria-labelledby="ord-drawer-title"
+  tabindex="-1"
+  data-bs-scroll="true"
+  data-bs-backdrop="false"
+  class="offcanvas offcanvas-end basalt-drawer basalt-drawer-record ord-drawer"
+>
+  <div class="offcanvas-header">
+    <div class="basalt-drawer-heading">
+      <h2 id="ord-drawer-title" class="offcanvas-title">الطلبية <bdi>#{{ orderId() }}</bdi></h2>
+      @if (order(); as item) {
+        <p class="basalt-drawer-sub"><bdi>{{ item.createdAt | date: 'yyyy/MM/dd HH:mm' }}</bdi></p>
+      }
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="إغلاق"></button>
+  </div>
+
+  <div class="offcanvas-body">
+    @if (order(); as item) {
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <span class="badge" [class]="'text-bg-' + statuses[item.status].tone">{{ statuses[item.status].label }}</span>
+        <span class="badge" [class]="'text-bg-' + payments[item.paymentStatus].tone">{{ payments[item.paymentStatus].label }}</span>
+        <span class="badge text-bg-secondary">{{ methods[item.paymentMethod] }}</span>
+      </div>
+
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">الوكيل</h3>
+        <div class="ord-line">
+          @if (item.agent; as agent) {
+            <app-person-avatar [name]="agent.name" [url]="agent.avatarUrl" />
+            <span class="cell-text">
+              <strong>{{ agent.name }}</strong>
+              <small><bdi>{{ agent.phone }}</bdi></small>
+            </span>
+          } @else {
+            <span class="cell-text">{{ assignable(item) ? 'لم تُسند إلى وكيل بعد' : 'بلا وكيل' }}</span>
+          }
+          @if (assignable(item)) {
+            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="assign.emit(item)">
+              <i aria-hidden="true" class="bi bi-person-plus"></i>{{ item.agent ? 'تغيير' : 'إسناد' }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">التوصيل</h3>
+        <dl class="ord-facts">
+          <div><dt>المستلم</dt><dd>{{ item.recipientName }}</dd></div>
+          <div><dt>هاتف المستلم</dt><dd><a [href]="'tel:' + item.recipientPhone"><bdi>{{ item.recipientPhone }}</bdi></a></dd></div>
+          <div><dt>العنوان</dt><dd>{{ item.city }}، {{ item.address }}</dd></div>
+          <div>
+            <dt>صاحب الطلب</dt>
+            <dd>
+              {{ item.customer?.name ?? '—' }}
+              @if (item.customer?.phone; as phone) {
+                · <bdi>{{ phone }}</bdi>
+              }
+            </dd>
+          </div>
+          @if (item.notes) {
+            <div><dt>ملاحظات</dt><dd>{{ item.notes }}</dd></div>
+          }
+          @if (item.deliveredAt) {
+            <div><dt>وقت التسليم</dt><dd><bdi>{{ item.deliveredAt | date: 'yyyy/MM/dd HH:mm' }}</bdi></dd></div>
+          }
+        </dl>
+      </section>
+
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">الأصناف</h3>
+        @for (group of groups(); track group.store.id) {
+          <div class="ord-store">
+            <p class="ord-store-name">
+              <i aria-hidden="true" class="bi bi-shop"></i>
+              <span>
+                <strong>{{ group.store.name }}</strong>
+                <small>
+                  {{ group.store.city }}{{ group.store.address ? '، ' + group.store.address : '' }}
+                  · <bdi>{{ group.store.phone }}</bdi>
+                </small>
+              </span>
+            </p>
+            @for (line of group.items; track line.id) {
+              <div class="ord-line">
+                @if (image(line.imageUrl); as src) {
+                  <img class="ord-thumb" [src]="src" alt="" loading="lazy" />
+                } @else {
+                  <span class="ord-thumb" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                }
+                <span class="cell-text">
+                  <strong>{{ line.productName }}</strong>
+                  <small>{{ line.quantity }} × {{ price(line.unitPrice) }}</small>
+                </span>
+                <span class="ord-amount">{{ price(line.lineSubtotal) }}</span>
+              </div>
+            }
+          </div>
+        }
+        <dl class="ord-sums">
+          <div><dt>المجموع</dt><dd>{{ price(item.subtotal) }}</dd></div>
+          <div><dt>التوصيل</dt><dd>{{ price(item.shippingAmount) }}</dd></div>
+          <div class="ord-sums-total"><dt>الإجمالي</dt><dd>{{ price(item.totalAmount) }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="basalt-drawer-section">
+        <h3 class="basalt-drawer-legend">سجل الطلبية</h3>
+        <ol class="ord-events">
+          @for (event of events(); track event.id) {
+            <li [class]="'ord-tone-' + statuses[event.status].tone">
+              <strong>{{ statuses[event.status].label }}</strong>
+              @if (event.note) {
+                <span>{{ event.note }}</span>
+              }
+              <small>
+                <bdi>{{ event.createdAt | date: 'yyyy/MM/dd HH:mm' }}</bdi>
+                @if (event.by) {
+                  · {{ event.by }}
+                }
+              </small>
+            </li>
+          }
+        </ol>
+      </section>
+    } @else if (failed()) {
+      <p>تعذر تحميل الطلبية.</p>
+      <button type="button" class="btn btn-outline-secondary" (click)="refresh()">
+        <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>إعادة المحاولة
+      </button>
+    } @else {
+      <p>جارٍ التحميل…</p>
+    }
+  </div>
+
+  @if (order(); as item) {
+    @if (cancellable(item)) {
+      <div class="basalt-drawer-foot">
+        <button type="button" class="btn btn-link text-danger me-auto" [disabled]="working()" (click)="cancel(item)">
+          إلغاء الطلبية
+        </button>
+        @if (item.status === out) {
+          <button type="button" class="btn btn-outline-secondary" [disabled]="working()" (click)="fail(item)">
+            تعذر التسليم
+          </button>
+        }
+        @if (needsAgent()) {
+          <button type="button" class="btn btn-primary" (click)="assign.emit(item)">
+            <i aria-hidden="true" class="bi bi-person-plus"></i>إسناد إلى وكيل
+          </button>
+        } @else if (next(); as step) {
+          <button type="button" class="btn btn-primary" [disabled]="working()" (click)="advance(item)">
+            <i aria-hidden="true" class="bi" [class]="step.icon"></i>{{ step.label }}
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

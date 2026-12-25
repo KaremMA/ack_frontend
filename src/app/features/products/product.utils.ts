@@ -1,6 +1,6 @@
 import { FacetKey, Product, ProductFilters, ProductSort } from './product.models';
 
-export const CURRENCY = 'د.ل';
+export { CURRENCY, formatPrice } from '@shared/utils/price';
 
 export const FACET_KEYS: readonly FacetKey[] = [
   'category',
@@ -58,12 +58,6 @@ export function discountPercent(product: Pick<Product, 'price' | 'discountPrice'
   return hasDiscount(product)
     ? Math.round((1 - Number(product.discountPrice) / Number(product.price)) * 100)
     : 0;
-}
-
-const priceFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
-
-export function formatPrice(value: string | number): string {
-  return `${priceFormat.format(Number(value))} ${CURRENCY}`;
 }
 
 export function toLatinDigits(text: string): string {
