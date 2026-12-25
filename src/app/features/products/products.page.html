@@ -1,0 +1,308 @@
+<div class="container-fluid px-3 px-lg-4 py-4 prl-page prl-store">
+  <header class="prl-hero">
+    <nav aria-label="مسار الصفحة" class="prl-crumbs">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a routerLink="/">الرئيسية</a></li>
+        <li aria-current="page" class="breadcrumb-item active">المنتجات</li>
+      </ol>
+    </nav>
+    <h1 class="prl-title">المنتجات</h1>
+    <p class="prl-lede">
+      إدارة أصناف الهدايا التابعة للمحلات، ومتابعة الأسعار والتخفيضات وحالة عرض المنتجات.
+    </p>
+  </header>
+
+  <div class="prl-shop">
+    <app-product-filters
+      [filters]="filters()"
+      [options]="options()"
+      [activeCount]="activeCount()"
+      (filtersChange)="setFilters($event)"
+    />
+
+    <section #catalog aria-labelledby="prl-title" class="prl-cat">
+      <h2 id="prl-title" class="visually-hidden">قائمة المنتجات</h2>
+
+      <div class="basalt-tabs prl-groups" data-basalt-no-fade>
+        <div role="radiogroup" aria-label="تصنيف المنتجات" class="basalt-tabs-list">
+          <input
+            id="prl-group-all"
+            type="radio"
+            name="prl-group"
+            class="btn-check"
+            [checked]="activeTab() === ''"
+            (change)="chooseTab('')"
+          />
+          <label for="prl-group-all" class="nav-link">
+            الكل <span class="basalt-tabs-count">{{ allCount() }}</span>
+          </label>
+          @for (option of options().category; track option.value) {
+            <input
+              type="radio"
+              name="prl-group"
+              class="btn-check"
+              [id]="'prl-group-' + option.value"
+              [checked]="activeTab() === option.value"
+              (change)="chooseTab(option.value)"
+            />
+            <label [for]="'prl-group-' + option.value" class="nav-link">
+              {{ option.label }} <span class="basalt-tabs-count">{{ option.count }}</span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="prl-toolbar">
+        <div class="prl-toolbar-start">
+          <div role="search" aria-label="البحث في المنتجات" class="prl-search">
+            <i aria-hidden="true" class="bi bi-search"></i>
+            <input
+              #searchBox
+              type="search"
+              aria-label="البحث في المنتجات"
+              placeholder="ابحث بالاسم أو كود الصنف"
+              class="form-control"
+              [value]="query()"
+              (input)="setQuery(searchBox.value)"
+            />
+          </div>
+          <button
+            type="button"
+            class="btn btn-link prl-quiet-btn prl-filter-btn"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#prl-filters"
+            aria-controls="prl-filters"
+          >
+            <i aria-hidden="true" class="bi bi-sliders2"></i>الفلاتر
+            @if (activeCount() > 0) {
+              <span class="prl-filter-count">{{ activeCount() }}</span>
+            }
+          </button>
+        </div>
+
+        <div class="prl-toolbar-end">
+          <p aria-live="polite" class="prl-summary">
+            {{ loading() ? 'جارٍ تحميل المنتجات' : failed() ? '' : summary() }}
+          </p>
+          <label for="prl-sort" class="visually-hidden">الترتيب</label>
+          <select
+            #sortBox
+            id="prl-sort"
+            class="form-select form-select-sm prl-sort"
+            (change)="setSort(sortBox.value)"
+          >
+            @for (option of sorts; track option.value) {
+              <option [value]="option.value" [selected]="sort() === option.value">{{ option.label }}</option>
+            }
+          </select>
+          <div role="radiogroup" aria-label="طريقة العرض" class="basalt-segmented basalt-segmented-sm prl-layout">
+            <input
+              id="prl-layout-cards"
+              type="radio"
+              name="prl-layout"
+              class="btn-check"
+              [checked]="layout() === 'cards'"
+              (change)="setLayout('cards')"
+            />
+            <label for="prl-layout-cards" class="basalt-segmented-option" title="بطاقات">
+              <i aria-hidden="true" class="bi bi-grid-3x2-gap"></i><span class="visually-hidden">بطاقات</span>
+            </label>
+            <input
+              id="prl-layout-table"
+              type="radio"
+              name="prl-layout"
+              class="btn-check"
+              [checked]="layout() === 'table'"
+              (change)="setLayout('table')"
+            />
+            <label for="prl-layout-table" class="basalt-segmented-option" title="جدول">
+              <i aria-hidden="true" class="bi bi-list-ul"></i><span class="visually-hidden">جدول</span>
+            </label>
+          </div>
+          <div class="prl-toolbar-actions">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              [disabled]="loading() || failed()"
+              (click)="openEditor('create')"
+            >
+              <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة منتج
+            </button>
+            <div class="dropdown">
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm btn-square"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                aria-label="إجراءات أخرى"
+              >
+                <i aria-hidden="true" class="bi bi-three-dots"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <button type="button" class="dropdown-item" (click)="exportCsv(results())">
+                    <i aria-hidden="true" class="bi bi-download"></i>تصدير CSV
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="dropdown-item" (click)="failed() ? load() : refresh(true)">
+                    <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>إعادة تحميل البيانات
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        @if (applied().length) {
+          <div role="group" aria-label="الفلاتر المطبقة" class="basalt-applied prl-applied">
+            @for (item of applied(); track item.id) {
+              <span class="basalt-applied-chip">
+                {{ item.label }}
+                <button type="button" [attr.aria-label]="'إزالة ' + item.label" (click)="item.remove()">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </span>
+            }
+            @if (applied().length > 1) {
+              <button type="button" class="basalt-applied-clear" (click)="clearFilters()">مسح الكل</button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (selectedProducts().length) {
+        <div role="toolbar" aria-label="إجراءات المنتجات المحددة" class="prl-bulk">
+          <span class="prl-bulk-count">تم تحديد {{ count(selectedProducts().length, true) }}</span>
+          <div class="dropdown">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              [disabled]="working()"
+            >
+              <i aria-hidden="true" class="bi bi-folder2"></i>نقل إلى
+            </button>
+            <ul class="dropdown-menu">
+              @for (target of moveTargets(); track target.category.id) {
+                <li [title]="target.allowed ? '' : 'غير مرتبط بكل محلات المنتجات المحددة'">
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    [disabled]="!target.allowed"
+                    (click)="moveSelected(target.category)"
+                  >
+                    <i aria-hidden="true" class="bi bi-tag"></i>{{ target.category.name }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="exportCsv(selectedProducts())">
+            <i aria-hidden="true" class="bi bi-download"></i>تصدير
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-secondary"
+            [disabled]="working()"
+            (click)="archiveSelected()"
+          >
+            <i aria-hidden="true" class="bi bi-archive"></i>أرشفة
+          </button>
+          <button type="button" class="btn btn-sm btn-link prl-link ms-auto" (click)="selected.set(emptySelection)">
+            إلغاء التحديد
+          </button>
+        </div>
+      }
+
+      @if (loading()) {
+        @if (tableShown()) {
+          <div aria-hidden="true">
+            @for (item of skeletons; track item) {
+              <div class="d-flex align-items-center gap-3 py-3 border-bottom">
+                <span class="prl-skel prl-pic-sm"></span>
+                <span class="prl-skel flex-grow-1"></span>
+                <span class="prl-skel w-25"></span>
+              </div>
+            }
+          </div>
+        } @else {
+          <ul class="prl-grid" aria-hidden="true">
+            @for (item of skeletons; track item) {
+              <li>
+                <span class="prl-skel prl-skel-photo"></span>
+                <span class="prl-skel w-50 mx-auto mt-3"></span>
+                <span class="prl-skel w-75 mx-auto mt-2"></span>
+              </li>
+            }
+          </ul>
+        }
+      } @else if (failed()) {
+        <div class="basalt-empty prl-empty" role="alert">
+          <span aria-hidden="true" class="basalt-empty-badge"><i class="bi bi-wifi-off"></i></span>
+          <h3 class="basalt-empty-title">تعذر تحميل المنتجات</h3>
+          <p class="basalt-empty-text">تحقق من الاتصال ثم حاول مرة أخرى.</p>
+          <div class="basalt-empty-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="load()">
+              <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>إعادة المحاولة
+            </button>
+          </div>
+        </div>
+      } @else if (!products().length) {
+        <div class="basalt-empty prl-empty">
+          <span aria-hidden="true" class="basalt-empty-badge"><i class="bi bi-box-seam"></i></span>
+          <h3 class="basalt-empty-title">لم تتم إضافة منتجات بعد</h3>
+          <div class="basalt-empty-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="openEditor('create')">
+              <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة منتج
+            </button>
+          </div>
+        </div>
+      } @else if (!results().length) {
+        <div class="basalt-empty prl-empty">
+          <span aria-hidden="true" class="basalt-empty-badge"><i class="bi bi-box"></i></span>
+          <h3 class="basalt-empty-title">لا توجد منتجات مطابقة</h3>
+          <p class="basalt-empty-text">جرّب البحث بكلمة أخرى أو امسح الفلاتر</p>
+          <div class="basalt-empty-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="clearAll()">
+              <i aria-hidden="true" class="bi bi-x-lg"></i>مسح البحث والفلاتر
+            </button>
+          </div>
+        </div>
+      } @else {
+        @if (tableShown()) {
+          <app-product-table
+            [products]="visible()"
+            [selected]="selected()"
+            [freshId]="freshId()"
+            (selectedChange)="selected.set($event)"
+            (action)="onAction($event)"
+          />
+        } @else {
+          <ul aria-label="المنتجات" class="prl-grid">
+            @for (product of visible(); track product.id) {
+              <li>
+                <app-product-card
+                  [class.is-fresh]="freshId() === product.id"
+                  [product]="product"
+                  (action)="onAction({ action: $event, product })"
+                />
+              </li>
+            }
+          </ul>
+        }
+        <div class="prl-loadmore">
+          <p class="prl-loadmore-count">{{ shownText() }}</p>
+          @if (visible().length < results().length) {
+            <button type="button" class="btn btn-link prl-loadmore-btn" (click)="loadMore()">
+              عرض المزيد<i aria-hidden="true" class="bi bi-arrow-down"></i>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>
+
+<app-product-quick-view [products]="results()" (edit)="openEditor('edit', $event)" />

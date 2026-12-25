@@ -1,0 +1,31 @@
+<div class="prl-card-media">
+  <app-product-picture class="prl-card-art" [url]="image()" />
+  <app-product-menu
+    class="prl-card-menu"
+    [product]="product()"
+    [withView]="true"
+    (action)="action.emit($event)"
+  />
+</div>
+<div class="prl-card-body">
+  <p class="prl-card-maker" [title]="product().store?.name ?? ''">{{ product().store?.name ?? 'محل غير متاح' }}</p>
+  <h3 class="m-0 mw-100">
+    <button type="button" class="prl-card-link" [title]="product().name">
+      <span class="prl-card-name">{{ product().name }}</span>
+    </button>
+  </h3>
+  <p class="prl-card-price"><app-product-price [product]="product()" /></p>
+  @if (product().isFeatured || !product().isAvailable || !product().isActive) {
+    <p class="prl-card-pill">
+      @if (product().isFeatured) {
+        <span>مميز</span>
+      }
+      @if (!product().isAvailable) {
+        <span>غير متوفر</span>
+      }
+      @if (!product().isActive) {
+        <span>غير نشط</span>
+      }
+    </p>
+  }
+</div>

@@ -1,0 +1,72 @@
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <section class="stores-stats" aria-label="إحصائيات الوكلاء">
+    <article class="card basalt-trend-card">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">إجمالي الوكلاء</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().total }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-success">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">النشطون</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().active }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-info">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">طلبيات مفتوحة لديهم</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-truck"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().open }}</p>
+    </article>
+    <article class="card basalt-trend-card tone-success">
+      <div class="basalt-trend-card-top">
+        <h2 class="basalt-trend-card-label">طلبيات تم تسليمها</h2>
+        <span class="basalt-trend-card-icon" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
+      </div>
+      <p class="basalt-trend-card-value">{{ stats().delivered }}</p>
+    </article>
+  </section>
+
+  <section class="card basalt-box">
+    <div class="card-body">
+      <div class="basalt-grid-toolbar">
+        <div class="basalt-grid-toolbar-start">
+          <app-basalt-grid-search
+            inputId="agents-search"
+            placeholder="ابحث بالاسم أو الهاتف أو المدينة"
+            [value]="search()"
+            (valueChange)="search.set($event)"
+          />
+          <div>
+            <label class="visually-hidden" for="agents-status">الحالة</label>
+            <select id="agents-status" class="form-select h-100" [value]="status()" (change)="setStatus($event)">
+              <option value="all">كل الحالات</option>
+              <option value="active">نشط</option>
+              <option value="inactive">غير نشط</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" (click)="openEditor(null)">
+          <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة وكيل
+        </button>
+      </div>
+      @if (failed()) {
+        <div class="alert alert-danger d-flex flex-wrap align-items-center gap-3" role="alert">
+          <span>تعذر تحميل الوكلاء.</span>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="reload()">
+            <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>إعادة المحاولة
+          </button>
+        </div>
+      }
+      <ag-grid-angular
+        class="basalt-grid"
+        [gridOptions]="gridOptions"
+        [columnDefs]="columnDefs"
+        [rowData]="rows()"
+      />
+    </div>
+  </section>
+</div>

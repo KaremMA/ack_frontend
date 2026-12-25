@@ -1,0 +1,202 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading [title]="title()" [subtitle]="subtitle()" icon="bi bi-box-seam" />
+  <div class="basalt-dialog-body">
+    @if (problem()) {
+      <div class="alert alert-danger" role="alert">{{ problem() }}</div>
+    }
+    <form id="product-form" class="m-0" [formGroup]="form" (ngSubmit)="save()">
+      <div class="row g-3 prl-field">
+        <div class="col-md-8">
+          <label for="prl-name" class="form-label">اسم المنتج</label>
+          <input id="prl-name" type="text" class="form-control" formControlName="name" autocomplete="off" aria-describedby="prl-name-error" />
+          @if (invalid('name')) {
+            <div id="prl-name-error" class="prl-error">أدخل اسمًا من حرفين إلى 200 حرف.</div>
+          }
+        </div>
+        <div class="col-md-4">
+          <label for="prl-sku" class="form-label">كود الصنف (SKU)</label>
+          <input id="prl-sku" type="text" dir="ltr" class="form-control prl-mono" formControlName="sku" autocomplete="off" spellcheck="false" aria-describedby="prl-sku-error" />
+          @if (invalid('sku')) {
+            <div id="prl-sku-error" class="prl-error">الحد الأقصى 64 حرفًا.</div>
+          }
+        </div>
+      </div>
+
+      <div class="row g-3 prl-field">
+        <div class="col-md-6">
+          <label for="prl-store" class="form-label">المحل</label>
+          <select id="prl-store" class="form-select" formControlName="storeId" data-basalt-select="search" data-search-placeholder="بحث" aria-describedby="prl-store-help">
+            <option [ngValue]="0">اختر المحل</option>
+            @for (store of stores(); track store.id) {
+              <option [ngValue]="store.id">{{ store.name }}</option>
+            }
+          </select>
+          <div id="prl-store-help">
+            @if (storesFailed()) {
+              <div class="prl-error">
+                تعذر تحميل المحلات.
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="loadStores()">إعادة المحاولة</button>
+              </div>
+            } @else if (invalid('storeId')) {
+              <div class="prl-error">اختر المحل.</div>
+            } @else if (editing) {
+              <div class="form-text">لا يمكن نقل المنتج إلى محل آخر بعد إضافته.</div>
+            }
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="prl-category" class="form-label">التصنيف</label>
+          <select id="prl-category" class="form-select" formControlName="categoryId" data-basalt-select="search" data-search-placeholder="بحث" aria-describedby="prl-category-help">
+            <option [ngValue]="0">اختر التصنيف</option>
+            @for (category of categories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          <div id="prl-category-help">
+            @if (form.controls.storeId.value && !categories().length) {
+              <div class="prl-error">لا توجد تصنيفات مرتبطة بهذا المحل.</div>
+            } @else if (invalid('categoryId')) {
+              <div class="prl-error">اختر التصنيف.</div>
+            } @else {
+              <div class="form-text">تظهر التصنيفات المرتبطة بالمحل المختار.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 prl-field">
+        <div class="col-md-6">
+          <label for="prl-price" class="form-label">السعر</label>
+          <div class="input-group" dir="ltr">
+            <span class="input-group-text">{{ currency }}</span>
+            <input id="prl-price" type="text" inputmode="decimal" dir="ltr" class="form-control" formControlName="price" autocomplete="off" aria-describedby="prl-price-error" />
+          </div>
+          @if (invalid('price')) {
+            <div id="prl-price-error" class="prl-error">أدخل سعرًا أكبر من صفر، بثلاث خانات عشرية كحد أقصى.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label for="prl-discount" class="form-label">سعر التخفيض</label>
+          <div class="input-group" dir="ltr">
+            <span class="input-group-text">{{ currency }}</span>
+            <input id="prl-discount" type="text" inputmode="decimal" dir="ltr" class="form-control" formControlName="discountPrice" autocomplete="off" aria-describedby="prl-discount-help" />
+          </div>
+          <div id="prl-discount-help">
+            @if (invalid('discountPrice')) {
+              <div class="prl-error">
+                {{ form.controls.discountPrice.hasError('notLower') ? 'سعر التخفيض يجب أن يكون أقل من السعر.' : 'أدخل سعرًا صحيحًا أكبر من صفر.' }}
+              </div>
+            } @else {
+              <div class="form-text">اتركه فارغًا إذا لم يوجد تخفيض.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="prl-field">
+        <label for="prl-short" class="form-label">الوصف المختصر</label>
+        <input id="prl-short" type="text" class="form-control" formControlName="shortDescription" autocomplete="off" aria-describedby="prl-short-error" />
+        @if (invalid('shortDescription')) {
+          <div id="prl-short-error" class="prl-error">الحد الأقصى 300 حرف.</div>
+        }
+      </div>
+
+      <div class="prl-field">
+        <label for="prl-description" class="form-label">الوصف</label>
+        <textarea id="prl-description" rows="3" class="form-control" formControlName="description"></textarea>
+      </div>
+
+      <div class="row g-3 prl-field">
+        <div class="col-md-8">
+          <span class="form-label d-block">حالة العرض</span>
+          <div class="prl-flags">
+            <div class="form-check form-switch">
+              <input id="prl-active" class="form-check-input" type="checkbox" role="switch" formControlName="isActive" />
+              <label class="form-check-label" for="prl-active">نشط</label>
+            </div>
+            <div class="form-check form-switch">
+              <input id="prl-available" class="form-check-input" type="checkbox" role="switch" formControlName="isAvailable" />
+              <label class="form-check-label" for="prl-available">متوفر</label>
+            </div>
+            <div class="form-check form-switch">
+              <input id="prl-featured" class="form-check-input" type="checkbox" role="switch" formControlName="isFeatured" />
+              <label class="form-check-label" for="prl-featured">منتج مميز</label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <label for="prl-order" class="form-label">ترتيب العرض</label>
+          <input id="prl-order" type="number" min="0" step="1" class="form-control" formControlName="sortOrder" aria-describedby="prl-order-error" />
+          @if (invalid('sortOrder')) {
+            <div id="prl-order-error" class="prl-error">أدخل رقمًا صحيحًا يساوي صفرًا أو أكبر.</div>
+          }
+        </div>
+      </div>
+
+      <div class="prl-field">
+        <span class="form-label d-block">الصور</span>
+        @if (shots().length) {
+          <ul class="prl-shots">
+            @for (shot of shots(); track shot.key; let i = $index) {
+              <li class="prl-shot" [class.is-primary]="shot.key === primaryKey()">
+                <img [src]="shot.src" [alt]="'صورة ' + (i + 1)" />
+                <div class="prl-shot-actions">
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-sm"
+                    [title]="shot.key === primaryKey() ? 'الصورة الرئيسية' : 'تعيين كصورة رئيسية'"
+                    [attr.aria-label]="'تعيين الصورة ' + (i + 1) + ' رئيسية'"
+                    [attr.aria-pressed]="shot.key === primaryKey()"
+                    [disabled]="saving()"
+                    (click)="primaryKey.set(shot.key)"
+                  >
+                    <i aria-hidden="true" class="bi" [class]="shot.key === primaryKey() ? 'bi-star-fill' : 'bi-star'"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-icon btn-sm"
+                    title="حذف الصورة"
+                    [attr.aria-label]="'حذف الصورة ' + (i + 1)"
+                    [disabled]="saving()"
+                    (click)="removeShot(shot)"
+                  >
+                    <i aria-hidden="true" class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        <div
+          class="basalt-empty basalt-empty-framed basalt-empty-drop"
+          [class.is-over]="dragOver()"
+          (dragenter)="onDrag($event)"
+          (dragover)="onDrag($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <span class="basalt-empty-icon" aria-hidden="true"><i class="bi bi-cloud-arrow-up"></i></span>
+          <p class="basalt-empty-title">اسحب الصور هنا</p>
+          <p class="basalt-empty-text">أو اخترها من جهازك. JPG أو PNG أو WEBP أو GIF، بحد أقصى 5 ميجابايت.</p>
+          <div class="basalt-empty-actions">
+            <label class="btn btn-outline-secondary" for="prl-images" [class.disabled]="saving()">
+              <i aria-hidden="true" class="bi bi-folder2-open"></i>اختيار صور
+            </label>
+          </div>
+          <input id="prl-images" class="visually-hidden" type="file" multiple [accept]="accept" [disabled]="saving()" (change)="onFiles($event)" />
+          <p class="basalt-empty-overlay" aria-hidden="true"><i class="bi bi-download"></i>أفلت الصور هنا</p>
+        </div>
+      </div>
+    </form>
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-outline-secondary" [disabled]="saving()" (click)="close()">إلغاء</button>
+    <button type="submit" class="btn btn-primary" form="product-form" [disabled]="saving()" [attr.aria-busy]="saving()">
+      @if (saving()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>جارٍ الحفظ
+      } @else {
+        <i aria-hidden="true" class="bi bi-check2"></i>حفظ المنتج
+      }
+    </button>
+  </footer>
+</div>

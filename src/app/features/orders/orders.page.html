@@ -1,0 +1,90 @@
+<div class="container-fluid px-3 px-lg-4 py-4">
+  <div class="ord-tabs" role="group" aria-label="حالات الطلبيات">
+    @for (item of tabs(); track item.id) {
+      <button
+        type="button"
+        class="ord-tab"
+        [class]="'ord-tone-' + item.tone"
+        [attr.aria-pressed]="tab() === item.id"
+        (click)="chooseTab(item.id)"
+      >
+        <span class="ord-tab-name"><i aria-hidden="true" class="bi" [class]="item.icon"></i>{{ item.label }}</span>
+        <strong>{{ item.count }}</strong>
+      </button>
+    }
+  </div>
+
+  <section class="card basalt-box">
+    <div class="card-body">
+      <div class="basalt-grid-toolbar">
+        <div class="basalt-grid-toolbar-start">
+          <app-basalt-grid-search
+            inputId="orders-search"
+            placeholder="ابحث برقم الطلبية أو الاسم أو الهاتف"
+            [value]="search()"
+            (valueChange)="onSearch($event)"
+          />
+          <button type="button" class="btn btn-outline-secondary" (click)="openFilters()">
+            <i aria-hidden="true" class="bi bi-funnel"></i>فلترة
+            @if (filterCount()) {
+              <span class="badge text-bg-primary">{{ filterCount() }}</span>
+            }
+          </button>
+          @if (filterCount()) {
+            <button type="button" class="btn btn-link" (click)="clearFilters()">مسح الفلاتر</button>
+          }
+        </div>
+        @if (selected().length) {
+          <button type="button" class="btn btn-primary" (click)="openAssign(selected())">
+            <i aria-hidden="true" class="bi bi-person-plus"></i>إسناد {{ count(selected().length, true) }}
+          </button>
+        }
+      </div>
+
+      @if (failed()) {
+        <div class="alert alert-danger d-flex flex-wrap align-items-center gap-3" role="alert">
+          <span>تعذر تحميل الطلبيات.</span>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="reload()">
+            <i aria-hidden="true" class="bi bi-arrow-clockwise"></i>إعادة المحاولة
+          </button>
+        </div>
+      }
+
+      <ag-grid-angular
+        class="basalt-grid"
+        [gridOptions]="gridOptions"
+        [columnDefs]="columnDefs"
+        [rowData]="result().rows"
+      />
+
+      <div class="ord-pager">
+        <span aria-live="polite">{{ count(result().total) }}</span>
+        @if (result().totalPages > 1) {
+          <div class="ord-pager-nav">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-icon"
+              aria-label="الصفحة السابقة"
+              [disabled]="page() <= 1"
+              (click)="goTo(page() - 1)"
+            >
+              <i aria-hidden="true" class="bi bi-chevron-right"></i>
+            </button>
+            <span>صفحة {{ page() }} من {{ result().totalPages }}</span>
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-icon"
+              aria-label="الصفحة التالية"
+              [disabled]="page() >= result().totalPages"
+              (click)="goTo(page() + 1)"
+            >
+              <i aria-hidden="true" class="bi bi-chevron-left"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+</div>
+
+<app-order-drawer (changed)="reload()" (assign)="openAssign([$event])" />

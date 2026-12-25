@@ -108,7 +108,7 @@
         </div>
         <div>
           <label class="form-label" for="tool-invalid">غير صحيح</label>
-          <input id="tool-invalid" class="form-control is-invalid" type="text" value="" />
+          <input id="tool-invalid" class="form-control is-invalid" type="text" value="" placeholder="حقل مطلوب" />
           <div class="invalid-feedback">أدخل قيمة صحيحة.</div>
         </div>
         <div>
@@ -140,7 +140,7 @@
       <div class="tools-fields">
         <div>
           <label class="form-label" for="tool-select">التصنيف</label>
-          <select id="tool-select" class="form-select">
+          <select id="tool-select" class="form-select" data-basalt-select="search" data-search-placeholder="بحث">
             <option>تغليف</option>
             <option>ديكور</option>
             <option>قرطاسية</option>
@@ -246,9 +246,19 @@
 
   <section class="card basalt-box tools-card">
     <div class="card-body">
+      <h2 class="h5 mb-3">بحث الجدول</h2>
+      <div class="basalt-grid-toolbar">
+        <div class="basalt-grid-toolbar-start">
+          <app-basalt-grid-search inputId="tools-grid-search" placeholder="ابحث في الصفوف…" />
+        </div>
+        <button type="button" class="btn btn-primary">
+          <i aria-hidden="true" class="bi bi-plus-lg"></i>إضافة
+        </button>
+      </div>
+
       <h2 class="h5 mb-3">الجدول</h2>
       <ag-grid-angular
-        class="tools-grid"
+        class="basalt-grid"
         [gridOptions]="gridOptions"
         [columnDefs]="columnDefs"
         [rowData]="rowData"

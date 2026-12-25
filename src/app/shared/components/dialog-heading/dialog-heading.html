@@ -1,0 +1,10 @@
+<header class="basalt-dialog-head">
+  <span class="basalt-dialog-head-icon" aria-hidden="true"><i [class]="icon()"></i></span>
+  <div>
+    <p class="basalt-dialog-head-title">{{ title() }}</p>
+    @if (subtitle()) {
+      <p class="basalt-dialog-head-sub">{{ subtitle() }}</p>
+    }
+  </div>
+  <button type="button" class="btn-close" aria-label="إغلاق" (click)="close()"></button>
+</header>

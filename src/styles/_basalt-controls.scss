@@ -1,0 +1,232 @@
+.form-check {
+  padding-left: 0;
+  padding-inline-start: 1.5em;
+  text-align: start;
+}
+
+.form-check-input {
+  float: inline-start;
+  margin-left: 0;
+  margin-inline-start: -1.5em;
+}
+
+.form-switch {
+  padding-inline-start: 2.5em;
+}
+
+.form-switch .form-check-input {
+  margin-inline-start: -2.5em;
+  background-position: right center;
+}
+
+.form-switch .form-check-input:checked {
+  background-position: left center;
+}
+
+.form-select {
+  padding-right: 0.75rem;
+  padding-left: 2.25rem;
+  background-position: left 0.75rem center;
+}
+
+input,
+textarea,
+select,
+.form-control,
+.form-select,
+.form-check-input,
+.form-range,
+.basalt-select-trigger,
+.basalt-select-popup-input,
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible,
+.form-control:focus,
+.form-control:focus-visible,
+.form-select:focus,
+.form-select:focus-visible,
+.form-check-input:focus,
+.form-check-input:focus-visible,
+.form-range:focus,
+.form-range:focus-visible,
+.basalt-select-trigger:focus,
+.basalt-select-trigger:focus-visible,
+.basalt-select-popup-input:focus,
+.basalt-select-popup-input:focus-visible,
+.form-control.is-valid:focus,
+.form-control.is-invalid:focus,
+.form-select.is-valid:focus,
+.form-select.is-invalid:focus,
+.form-check-input.is-valid:focus,
+.form-check-input.is-invalid:focus,
+.was-validated .form-control:valid:focus,
+.was-validated .form-control:invalid:focus,
+.was-validated .form-select:valid:focus,
+.was-validated .form-select:invalid:focus,
+.was-validated .form-check-input:valid:focus,
+.was-validated .form-check-input:invalid:focus {
+  box-shadow: none !important;
+}
+
+.form-range::-webkit-slider-thumb,
+.form-range:focus::-webkit-slider-thumb,
+.form-range::-moz-range-thumb,
+.form-range:focus::-moz-range-thumb {
+  box-shadow: none !important;
+}
+
+input:not([type='date']):not([type='time']):not([type='datetime-local']):not([type='month']):not([type='week']):not([dir='ltr']),
+textarea:not([dir='ltr']),
+select:not([dir='ltr']),
+.basalt-select-trigger {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir='ltr'] input:not([type='date']):not([type='time']):not([type='datetime-local']):not([type='month']):not([type='week']),
+[dir='ltr'] textarea {
+  direction: ltr;
+  text-align: left;
+}
+
+input:not([dir='ltr'])::placeholder,
+textarea:not([dir='ltr'])::placeholder {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir='ltr'] input::placeholder,
+[dir='ltr'] textarea::placeholder {
+  direction: ltr;
+  text-align: left;
+}
+
+html[dir='rtl'] .input-group:not([dir='ltr']):not(.has-validation) > :not(:last-child):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating),
+html[dir='rtl'] .input-group:not([dir='ltr']).has-validation > :nth-last-child(n + 3):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating) {
+  border-top-right-radius: var(--bs-border-radius);
+  border-bottom-right-radius: var(--bs-border-radius);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+html[dir='rtl'] .input-group:not([dir='ltr']) > :not(:first-child):not(.dropdown-menu):not(.valid-tooltip):not(.valid-feedback):not(.invalid-tooltip):not(.invalid-feedback) {
+  margin-left: 0;
+  margin-right: calc(-1 * var(--bs-border-width));
+  border-top-left-radius: var(--bs-border-radius);
+  border-bottom-left-radius: var(--bs-border-radius);
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.basalt-select-popup {
+  z-index: 2000;
+  direction: rtl;
+  text-align: right;
+}
+
+.basalt-select-popup-search .bi {
+  left: auto;
+  right: 0.7rem;
+}
+
+.basalt-select-popup-input {
+  padding: 0.4rem 2rem 0.4rem 0.75rem;
+  direction: rtl;
+  text-align: right;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@keyframes basalt-field-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes basalt-field-shake-reduced {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  33% {
+    transform: translateX(-4px);
+  }
+  66% {
+    transform: translateX(4px);
+  }
+}
+
+.field-shake,
+.signin-box.field-shake,
+.basalt-select-trigger.field-shake,
+.input-group.field-shake,
+.form-control.field-shake,
+textarea.field-shake {
+  animation: basalt-field-shake 0.4s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-shake,
+  .signin-box.field-shake,
+  .basalt-select-trigger.field-shake,
+  .input-group.field-shake,
+  .form-control.field-shake,
+  textarea.field-shake {
+    animation: basalt-field-shake-reduced 0.28s ease-in-out;
+  }
+}
+
+.form-control.is-invalid,
+.form-control.ng-invalid.ng-touched,
+textarea.form-control.is-invalid,
+textarea.ng-invalid.ng-touched,
+.form-select.is-invalid,
+.form-select.ng-invalid.ng-touched,
+.basalt-select-trigger.is-invalid,
+.basalt-select-trigger.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched + .basalt-select-trigger {
+  border-color: var(--basalt-danger, var(--bs-danger));
+  background-color: color-mix(in srgb, var(--basalt-danger, var(--bs-danger)) 14%, transparent);
+}
+
+.form-control.is-invalid,
+.form-control.ng-invalid.ng-touched,
+textarea.form-control.is-invalid,
+textarea.ng-invalid.ng-touched {
+  background-image: none;
+  padding-inline: 0.75rem;
+}
+
+.form-control.is-invalid:focus,
+.form-control.ng-invalid.ng-touched:focus,
+.form-select.is-invalid:focus,
+.form-select.ng-invalid.ng-touched:focus,
+.basalt-select-trigger.is-invalid:focus,
+.basalt-select-trigger.ng-invalid.ng-touched:focus,
+select.ng-invalid.ng-touched + .basalt-select-trigger:focus {
+  border-color: var(--basalt-danger, var(--bs-danger));
+  background-color: color-mix(in srgb, var(--basalt-danger, var(--bs-danger)) 14%, transparent);
+}
+

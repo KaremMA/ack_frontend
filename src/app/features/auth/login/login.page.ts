@@ -1,14 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { ErrorHandlingService } from '@core/services/error-handling.service';
 import { NotificationService } from '@core/services/notification.service';
+import { scheduleShakeInvalidFormFields } from '@shared/utils/field-shake';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule],
+  standalone: false,
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
 })
@@ -18,6 +19,7 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
   private readonly errors = inject(ErrorHandlingService);
+  private readonly host = inject(ElementRef<HTMLElement>);
 
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
@@ -40,6 +42,7 @@ export class LoginPage {
 
     if (this.form.invalid || this.submitting()) {
       this.form.markAllAsTouched();
+      scheduleShakeInvalidFormFields(this.host.nativeElement.querySelector('form'));
       return;
     }
 

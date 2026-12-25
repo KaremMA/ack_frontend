@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/services/notification.service';
 import { UserSessionService } from '@core/services/user-session.service';
@@ -7,7 +7,7 @@ import { BasaltShellService } from './basalt-shell.service';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  standalone: false,
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',
 })

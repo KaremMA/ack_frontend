@@ -1,16 +1,6 @@
 import { Component } from '@angular/core';
-import { AgGridAngular } from 'ag-grid-angular';
-import {
-  AllCommunityModule,
-  ModuleRegistry,
-  iconOverrides,
-  themeQuartz,
-  type ColDef,
-  type GridOptions,
-  type ICellRendererParams,
-} from 'ag-grid-community';
-
-ModuleRegistry.registerModules([AllCommunityModule]);
+import { type ColDef, type GridOptions, type ICellRendererParams } from 'ag-grid-community';
+import { basaltGridOptions } from '@shared/grid/basalt-grid';
 
 interface ToolRow {
   product: string;
@@ -24,64 +14,6 @@ const STATUS_BADGE: Record<ToolRow['status'], string> = {
   منخفض: 'text-bg-warning',
   نافد: 'text-bg-danger',
 };
-
-const bootstrapIcons = iconOverrides({
-  type: 'font',
-  family: 'bootstrap-icons',
-  icons: {
-    asc: '\uf235',
-    desc: '\uf229',
-    aasc: '\uf235',
-    adesc: '\uf229',
-    up: '\uf148',
-    down: '\uf128',
-    'small-up': '\uf286',
-    'small-down': '\uf282',
-    none: '\uf127',
-    filter: '\uf3e1',
-    first: '\uf27f',
-    previous: '\uf284',
-    next: '\uf285',
-    last: '\uf280',
-    left: '\uf284',
-    right: '\uf285',
-    'small-left': '\uf284',
-    'small-right': '\uf285',
-    menu: '\uf5d3',
-    'menu-alt': '\uf5d3',
-    'chevron-down': '\uf282',
-    'chevron-up': '\uf286',
-    'chevron-left': '\uf284',
-    'chevron-right': '\uf285',
-    search: '\uf52a',
-    cancel: '\uf659',
-    cross: '\uf659',
-  },
-});
-
-const basaltGridTheme = themeQuartz
-  .withParams({
-    browserColorScheme: 'light',
-    fontFamily: "'Cairo', 'Segoe UI', Tahoma, sans-serif",
-    fontSize: 14,
-    headerFontSize: 14,
-    headerFontWeight: 600,
-    accentColor: '#6d3fe0',
-    backgroundColor: '#ffffff',
-    foregroundColor: '#191430',
-    chromeBackgroundColor: '#ffffff',
-    headerBackgroundColor: '#f3f1fb',
-    headerTextColor: '#191430',
-    borderColor: 'rgba(38, 28, 70, 0.09)',
-    oddRowBackgroundColor: '#faf9fd',
-    rowHoverColor: '#f3f1fb',
-    selectedRowBackgroundColor: 'rgba(109, 63, 224, 0.12)',
-    borderRadius: 10,
-    wrapperBorderRadius: 12,
-    rangeSelectionBorderColor: 'transparent',
-    rangeSelectionBorderWidth: 0,
-  })
-  .withPart(bootstrapIcons);
 
 function statusBadge(params: ICellRendererParams<ToolRow, ToolRow['status']>): HTMLElement {
   const badge = document.createElement('span');
@@ -102,7 +34,7 @@ function rowActions(): HTMLElement {
 
 @Component({
   selector: 'app-tools-page',
-  imports: [AgGridAngular],
+  standalone: false,
   templateUrl: './tools.page.html',
   styleUrl: './tools.page.scss',
 })
@@ -145,64 +77,5 @@ export class ToolsPage {
     { product: 'إطار صورة', category: 'ديكور', status: 'نافد', date: '2026-12-12' },
   ];
 
-  protected readonly gridOptions: GridOptions<ToolRow> = {
-    theme: basaltGridTheme,
-    enableRtl: true,
-    domLayout: 'autoHeight',
-    pagination: true,
-    paginationPageSize: 8,
-    paginationPageSizeSelector: [8, 12, 20],
-    animateRows: true,
-    suppressCellFocus: true,
-    defaultColDef: {
-      sortable: true,
-      filter: true,
-      resizable: true,
-    },
-    localeText: {
-      page: 'صفحة',
-      more: 'المزيد',
-      to: 'إلى',
-      of: 'من',
-      number: 'رقم',
-      next: 'التالي',
-      last: 'الأخيرة',
-      first: 'الأولى',
-      previous: 'السابق',
-      nextPage: 'الصفحة التالية',
-      lastPage: 'الصفحة الأخيرة',
-      firstPage: 'الصفحة الأولى',
-      previousPage: 'الصفحة السابقة',
-      tooltipNextPage: 'الصفحة التالية',
-      tooltipLastPage: 'الصفحة الأخيرة',
-      tooltipFirstPage: 'الصفحة الأولى',
-      tooltipPreviousPage: 'الصفحة السابقة',
-      pageSizeSelectorLabel: 'حجم الصفحة:',
-      ariaPageSizeSelectorLabel: 'حجم الصفحة',
-      ariaPageSizeSelectorDescription: 'تغيير حجم الصفحة يحدّث الصفوف الظاهرة في الجدول',
-      ariaPaginationPanelLabel: 'ترقيم الجدول',
-      loadingOoo: 'جارٍ التحميل...',
-      noRowsToShow: 'لا توجد صفوف',
-      filterOoo: 'تصفية...',
-      applyFilter: 'تطبيق',
-      clearFilter: 'مسح',
-      resetFilter: 'إعادة تعيين',
-      cancelFilter: 'إلغاء',
-      equals: 'يساوي',
-      notEqual: 'لا يساوي',
-      contains: 'يحتوي',
-      notContains: 'لا يحتوي',
-      startsWith: 'يبدأ بـ',
-      endsWith: 'ينتهي بـ',
-      blank: 'فارغ',
-      notBlank: 'غير فارغ',
-      empty: 'اختر واحداً',
-      andCondition: 'و',
-      orCondition: 'أو',
-      searchOoo: 'بحث...',
-      selectAll: 'تحديد الكل',
-      blanks: 'فراغات',
-      noMatches: 'لا توجد نتائج',
-    },
-  };
+  protected readonly gridOptions: GridOptions<ToolRow> = basaltGridOptions<ToolRow>();
 }

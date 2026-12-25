@@ -25,6 +25,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   min-height: 100vh;
   padding: clamp(24px, 5vh, 48px) 16px 0;
 }
@@ -122,6 +123,8 @@
     min-height: 1.75rem;
     padding-inline-end: 2.25rem;
     box-shadow: none;
+    direction: rtl;
+    text-align: right;
 
     &:focus,
     &:focus-visible {
@@ -214,7 +217,8 @@
 }
 
 .signin-field.is-invalid .signin-box {
-  border-color: color-mix(in srgb, var(--signin-danger) 55%, var(--signin-edge));
+  border-color: var(--signin-danger);
+  background: color-mix(in srgb, var(--signin-danger) 14%, transparent);
 }
 
 .signin-field .field-error {

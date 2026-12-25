@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  flex: 1 1 18rem;
+  max-width: 28rem;
+  min-width: 0;
+}
+
+.basalt-grid-search {
+  margin: 0;
+}
+
+.basalt-grid-search .input-group-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

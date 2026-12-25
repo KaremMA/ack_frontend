@@ -1,0 +1,63 @@
+<div class="app-dialog-frame">
+  <app-dialog-heading
+    title="فلترة الطلبيات"
+    subtitle="حسب الوكيل والمدينة والدفع وتاريخ الطلب."
+    icon="bi bi-funnel"
+  />
+  <div class="basalt-dialog-body">
+    <form id="orders-filter-form" class="ord-form" [formGroup]="form" (ngSubmit)="apply()">
+      <div>
+        <label class="form-label" for="ord-f-agent">الوكيل</label>
+        <select id="ord-f-agent" class="form-select" formControlName="agentId" data-basalt-select="search" data-search-placeholder="بحث">
+          <option value="">الكل</option>
+          @for (agent of agents(); track agent.id) {
+            <option [value]="agent.id">{{ agent.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ord-f-city">المدينة</label>
+        <select id="ord-f-city" class="form-select" formControlName="cityId" data-basalt-select="search" data-search-placeholder="بحث">
+          <option value="">الكل</option>
+          @for (city of cities(); track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ord-f-method">طريقة الدفع</label>
+        <select id="ord-f-method" class="form-select" formControlName="paymentMethod">
+          <option value="">الكل</option>
+          @for (method of methods; track $index) {
+            <option [value]="$index">{{ method }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ord-f-payment">حالة الدفع</label>
+        <select id="ord-f-payment" class="form-select" formControlName="paymentStatus">
+          <option value="">الكل</option>
+          @for (payment of payments; track $index) {
+            <option [value]="$index">{{ payment.label }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="ord-f-from">من تاريخ</label>
+        <input id="ord-f-from" class="form-control" type="date" dir="ltr" formControlName="from" />
+      </div>
+      <div>
+        <label class="form-label" for="ord-f-to">إلى تاريخ</label>
+        <input id="ord-f-to" class="form-control" type="date" dir="ltr" formControlName="to" />
+      </div>
+      @if (rangeError()) {
+        <p class="text-danger m-0" role="alert">تاريخ البداية بعد تاريخ النهاية.</p>
+      }
+    </form>
+  </div>
+  <footer class="basalt-dialog-foot">
+    <button type="button" class="btn btn-link" (click)="reset()">إعادة تعيين</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="ref.close()">إلغاء</button>
+    <button type="submit" class="btn btn-primary" form="orders-filter-form">تطبيق</button>
+  </footer>
+</div>

@@ -9,7 +9,7 @@ export const routes: Routes = [
   {
     path: 'auth',
     component: AuthLayoutComponent,
-    loadChildren: () => import('@features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
+    loadChildren: () => import('@features/auth/auth.module').then((m) => m.AuthModule),
   },
   {
     path: '',
@@ -17,28 +17,40 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       { path: '', component: BlankPage },
-      { path: 'products', component: BlankPage },
-      { path: 'stores', component: BlankPage },
-      { path: 'orders', component: BlankPage },
       {
-  path: 'users',
-  loadChildren: () =>
-    import('@features/sys-permission/sys-permission-layout/sys_permission.route').then(
-      (m) => m.SYS_PERMISSION_ROUTES,
-    ),
-},
+        path: 'products',
+        loadChildren: () =>
+          import('@features/products/products.module').then((m) => m.ProductsModule),
+      },
+      {
+        path: 'stores',
+        loadChildren: () => import('@features/stores/stores.module').then((m) => m.StoresModule),
+      },
+      {
+        path: 'orders',
+        loadChildren: () => import('@features/orders/orders.module').then((m) => m.OrdersModule),
+      },
+      {
+        path: 'agents',
+        loadChildren: () => import('@features/agents/agents.module').then((m) => m.AgentsModule),
+      },
+      {
+        path: 'users',
+        loadChildren: () =>
+          import('@features/sys-permission/sys-permission-layout/sys_permission.route').then(
+            (m) => m.SYS_PERMISSION_ROUTES,
+          ),
+      },
       {
         path: 'tools',
-        loadChildren: () =>
-          import('@features/tools/tools.routes').then((m) => m.TOOLS_ROUTES),
+        loadChildren: () => import('@features/tools/tools.module').then((m) => m.ToolsModule),
       },
       {
         path: 'account',
-        loadChildren: () => import('@features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+        loadChildren: () => import('@features/account/account.module').then((m) => m.AccountModule),
       },
     ],
   },
 
   { path: '**', component: NotFoundComponent },
-  
 ];

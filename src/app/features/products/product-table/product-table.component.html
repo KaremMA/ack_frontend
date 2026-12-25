@@ -1,0 +1,92 @@
+<table class="table align-middle prl-table">
+  <caption class="visually-hidden">
+    منتجات الكتالوج. الضغط على الصف يفتح المعاينة السريعة.
+  </caption>
+  <thead>
+    <tr>
+      <th class="prl-col-check" scope="col">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          aria-label="تحديد كل المنتجات المعروضة"
+          [checked]="allChecked()"
+          [indeterminate]="checkedCount() > 0 && !allChecked()"
+          (change)="toggleAll()"
+        />
+      </th>
+      <th scope="col">المنتج</th>
+      <th scope="col">المحل</th>
+      <th class="prl-col-group" scope="col">التصنيف</th>
+      <th class="prl-col-price" scope="col">السعر</th>
+      <th class="prl-col-state" scope="col">الحالة</th>
+      <th class="prl-col-state" scope="col">التوفر</th>
+      <th class="prl-col-menu" scope="col"><span class="visually-hidden">الإجراءات</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (product of products(); track product.id) {
+      <tr
+        class="prl-row"
+        [class.is-selected]="selected().has(product.id)"
+        [class.is-fresh]="freshId() === product.id"
+        (click)="onRowClick($event, product)"
+      >
+        <td class="prl-col-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [attr.aria-label]="'تحديد ' + product.name"
+            [checked]="selected().has(product.id)"
+            (change)="toggle(product)"
+          />
+        </td>
+        <td>
+          <div class="prl-prod">
+            <app-product-picture class="prl-pic-sm" [class]="tone(product)" [url]="image(product)" />
+            <div class="prl-prod-text">
+              <button type="button" class="prl-prod-name">{{ product.name }}</button>
+              @if (product.sku) {
+                <span class="prl-prod-sku prl-mono"><bdi>{{ product.sku }}</bdi></span>
+              }
+            </div>
+          </div>
+        </td>
+        <td>{{ product.store?.name ?? 'محل غير متاح' }}</td>
+        <td class="prl-col-group">
+          <span class="prl-group" [class]="tone(product)">{{ product.category?.name ?? '—' }}</span>
+        </td>
+        <td class="prl-col-price">
+          <span class="prl-num prl-price-line"><app-product-price [product]="product" /></span>
+        </td>
+        <td class="prl-col-state">
+          <span class="badge" [class]="product.isActive ? 'text-bg-success' : 'text-bg-secondary'">{{
+            product.isActive ? 'نشط' : 'غير نشط'
+          }}</span>
+        </td>
+        <td class="prl-col-state">
+          <span class="badge" [class]="product.isAvailable ? 'text-bg-success' : 'text-bg-secondary'">{{
+            product.isAvailable ? 'متوفر' : 'غير متوفر'
+          }}</span>
+        </td>
+        <td class="prl-col-menu">
+          <div>
+            <button
+              type="button"
+              class="btn btn-icon btn-sm"
+              title="معاينة سريعة"
+              [attr.aria-label]="'معاينة سريعة: ' + product.name"
+            >
+              <i class="bi bi-layout-sidebar-inset-reverse" aria-hidden="true"></i>
+            </button>
+            <app-product-menu
+              class="prl-row-menu"
+              [product]="product"
+              [alignEnd]="true"
+              (action)="action.emit({ action: $event, product })"
+            />
+          </div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
